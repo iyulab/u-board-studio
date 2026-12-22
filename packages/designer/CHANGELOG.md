@@ -6,6 +6,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Follows `@iyulab/u-board` `^0.47.0` and `@iyulab/u-widgets` `^0.54.0`.
+
 ## [0.3.0] - 2026-11-02
 
 ### Changed

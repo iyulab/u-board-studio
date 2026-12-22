@@ -12,6 +12,11 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+### Changed
+
+- Built on `@iyulab/u-board` 0.47.0, `@iyulab/u-board-mcp` 0.32.0 and `@iyulab/u-widgets` 0.54.0. The value of a chart's reference line that has no label is drawn in full; it was cut off past the plot's right end.
+- **Saving a board refuses a chart, a list, a table, a bar list or a status grid that is given one item** and says how to read the rows instead. Such a part drew an error card or nothing. **When upgrading:** there is nothing to do beforehand; a stored board is still read, and its next save says where to change it.
+
 ## [0.33.0] - 2026-11-27
 
 ### Added
