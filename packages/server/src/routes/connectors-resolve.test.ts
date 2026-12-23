@@ -109,19 +109,28 @@ describe('connector resolve proxy', () => {
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('valuePath "value.0.Status" not found'));
   });
 
-  it('serves the last value as stale when a previously resolvable valuePath stops resolving', async () => {
-    (fetch as any).mockResolvedValueOnce(jsonResponse({ status: 'running' }));
-    await request(app)
-      .post(`/api/workspaces/${workspaceId}/connectors/${connectorId}/resolve`)
-      .set('Cookie', memberCookie)
-      .send({ ref: { path: '/pumps/a', valuePath: 'status' } });
-
-    (fetch as any).mockResolvedValueOnce(jsonResponse({ state: 'running' }));
-    const res = await request(app)
-      .post(`/api/workspaces/${workspaceId}/connectors/${connectorId}/resolve`)
-      .set('Cookie', memberCookie)
-      .send({ ref: { path: '/pumps/a', valuePath: 'status' } });
-    expect(res.body).toMatchObject({ value: 'running', quality: 'stale', reason: 'address', observedAt: expect.any(String) });
+  it('drops the last value once the source answers without it, and does not bring it back when the source then goes silent', async () => {
+    const resolve = async () =>
+      (await request(app)
+        .post(`/api/workspaces/${workspaceId}/connectors/${connectorId}/resolve`)
+        .set('Cookie', memberCookie)
+        .send({ ref: { path: '/pumps/a', valuePath: 'forecast.rows' } })).body;
+    const gone: [string, () => unknown][] = [
+      ['a section that turned null', () => jsonResponse({ forecast: null })],
+      ['an answer without the field', () => jsonResponse({ state: 'running' })],
+      ['404 for the path', () => ({ ok: false, status: 404, headers: { get: () => null } })],
+      ['410 for the path', () => ({ ok: false, status: 410, headers: { get: () => null } })],
+    ];
+    for (const [what, answer] of gone) {
+      (fetch as any).mockResolvedValueOnce(jsonResponse({ forecast: { rows: [1, 2] } }));
+      expect(await resolve(), what).toMatchObject({ value: [1, 2], quality: 'live' });
+      (fetch as any).mockResolvedValueOnce(answer());
+      const withdrawn = await resolve();
+      expect(withdrawn, what).toMatchObject({ quality: 'disconnected', reason: 'address' });
+      expect(withdrawn, what).not.toHaveProperty('value');
+      (fetch as any).mockRejectedValueOnce(new Error('ECONNREFUSED'));
+      expect(await resolve(), what).toMatchObject({ quality: 'disconnected', reason: 'transport' });
+    }
   });
 
   it('stops serving a last-known value as stale once it is older than the configured limit', async () => {

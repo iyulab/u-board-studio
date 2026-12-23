@@ -118,6 +118,20 @@ describe('slow sources (stale-while-revalidate)', () => {
     expect(result.reason).toBeUndefined();
   });
 
+  it('does not answer a slow read with the last one once the source has said the path is gone', async () => {
+    const answers: (() => Promise<Response>)[] = [
+      async () => json({ v: 1 }),
+      async () => ({ ok: false, status: 404, headers: { get: () => null } }) as unknown as Response,
+      () => new Promise<Response>(() => {}),
+    ];
+    const state = slowState(vi.fn(() => answers.shift()!()) as unknown as typeof fetch);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const read = () => resolveConnectorValue(connector, a, { path: '/a', valuePath: 'v' }, state);
+    expect(await read()).toMatchObject({ value: 1, quality: 'live' });
+    expect(await read()).toEqual({ value: undefined, quality: 'disconnected', reason: 'address', message: expect.any(String) });
+    expect(await read()).toEqual({ value: undefined, quality: 'disconnected', reason: 'pending' });
+  });
+
   it('forgets a connector’s last reads with the rest', async () => {
     const state = stateWith(vi.fn(async () => json({ v: 1 })), 0);
     await resolveConnectorValue(connector, a, { path: '/a' }, state);

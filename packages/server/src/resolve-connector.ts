@@ -19,7 +19,7 @@ export interface CachedValue {
 /** Process-wide state the resolve proxy keeps between requests. */
 export interface ResolveState {
   /** Last value resolved per connector and ref, so a failure can degrade to `stale` — and say how
-   * old the value it serves is. */
+   * old the value it serves is. Dropped once the source answers without it. */
   values: Map<string, CachedValue>;
   /** Access tokens for `oauth2-client-credentials` connectors. */
   tokens: ClientCredentialsTokens;
@@ -272,10 +272,14 @@ class StageError extends Error {
   readonly reason: QualityReason;
   /** The status the upstream answered with, when it answered at all. */
   readonly status?: number;
+  /** The source did answer, and what the binding points at is not there: a 404 or 410 for the path, or an answer without
+   *  it. Unlike silence, that takes the last value back. */
+  readonly withdrawn: boolean;
   /** The start of a body the binding could not read — shown to whoever tries the connector, never logged. */
   excerpt?: string;
   constructor(readonly stage: ResolveStage, cause: unknown, reason?: QualityReason) {
     super(describeFailure(cause));
+    this.withdrawn = cause instanceof HttpStatusError ? stage !== 'token' && (cause.status === 404 || cause.status === 410) : reason === 'address';
     this.reason = reason ?? reasonFor(stage, cause);
     if (cause instanceof HttpStatusError) {
       this.status = cause.status;
@@ -457,7 +461,8 @@ async function fetchBody(
 }
 
 /** Resolves one binding against `target`, caching the last-known value so a failure can degrade
- * to `stale` instead of `disconnected` when something was resolved before. Never throws — a
+ * to `stale` instead of `disconnected` when something was resolved before. A source that answers without the value (a 404,
+ * a list item that is gone, a section that turned `null`) has taken it back: the last value is dropped, not served. Never throws — a
  * fetch/parse failure becomes a `disconnected`/`stale` result, not an exception, because resolve
  * is a status-carrying endpoint. That includes failing to obtain an OAuth access token: the
  * binding is as unavailable as if the data source itself had not answered. Resolves of the same URL
@@ -497,8 +502,10 @@ export async function resolveConnectorValue(
         if (started.keepMs > 0) started.settledAt = Date.now();
         else if (state.reads.get(requestKey) === started) state.reads.delete(requestKey);
       },
-      () => {
+      err => {
         if (state.reads.get(requestKey) === started) state.reads.delete(requestKey);
+        // The path is gone: its last answer must not stand in for the next slow read either.
+        if (err instanceof StageError && err.withdrawn) state.lastReads.delete(requestKey);
       }
     );
     read = started;
@@ -533,7 +540,8 @@ export async function resolveConnectorValue(
     // The source answered with its latest — shown as `stale` (`lagging`) when older than the binding expects.
     return result;
   } catch (err) {
-    const { stage, message, reason } = err as StageError;
+    const { stage, message, reason, withdrawn } = err as StageError;
+    if (withdrawn) state.values.delete(cacheKey);
     const cached = state.values.get(cacheKey);
     const tooOld =
       cached !== undefined &&
