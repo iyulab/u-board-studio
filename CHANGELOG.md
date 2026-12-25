@@ -14,7 +14,11 @@ do when upgrading. Each release's notes carry its section.
 
 ### Changed
 
-- Built on `@iyulab/u-board` 0.47.0, `@iyulab/u-board-mcp` 0.32.0 and `@iyulab/u-widgets` 0.54.0. The value of a chart's reference line that has no label is drawn in full; it was cut off past the plot's right end.
+- Built on `@iyulab/u-board` 0.49.0, `@iyulab/u-board-mcp` 0.34.0 and `@iyulab/u-widgets` 0.55.1. The value of a chart's reference line that has no label is drawn in full; it was cut off past the plot's right end.
+- **A canvas that declares its `size` is shown edge to edge**, with no margin added around it: a 1600 × 900 board fills a 16:9 screen. A canvas without a size keeps its margin.
+- A bar, line or area chart names its series by their fields' labels and writes its values in the fields' format and unit, as a table does.
+- A field's `format` may be a plain spreadsheet number code: `"0.0%"` writes 0.994 as 99.4%. Such a value was shown as the source wrote it.
+- Saving a board refuses more of what was drawn empty without a word: `show` on a part that reads no data, a `{{hole}}` in an element's `style`, and an element that reads a whole list but binds a field of its items. Each refusal says how to write it instead.
 - **Saving a board refuses a chart, a list, a table, a bar list or a status grid that is given one item** and says how to read the rows instead. Such a part drew an error card or nothing. **When upgrading:** there is nothing to do beforehand; a stored board is still read, and its next save says where to change it.
 
 ### Fixed

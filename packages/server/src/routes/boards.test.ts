@@ -353,10 +353,10 @@ describe('a board written in the board language', () => {
     const boardId = await newBoard();
     const res = await put(
       boardId,
-      board({ e: { as: 'element', element: 'tag', props: { name: 'pump' } } }, { elements: { tag: { template: '<b>{{name}}</b>', props: { name: 'string' } } } })
+      board({ e: { as: 'element', element: 'tag', props: { name: 'pump' } } }, { elements: { tag: { template: '<b>{{name}}</b>', props: { name: 'string' } }, spare: { template: '<i></i>' } } })
     );
     expect(res.status).toBe(200);
-    expect(res.body.advice).toContainEqual({ path: '/elements/tag', message: expect.stringContaining('draws no shape of its own') });
+    expect(res.body.advice).toContainEqual({ path: '/elements/spare', message: expect.stringContaining('no part draws "spare"') });
   });
 
   it('changes by a JSON Patch, and is checked after it', async () => {

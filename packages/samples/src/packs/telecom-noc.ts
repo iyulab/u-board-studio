@@ -326,12 +326,12 @@ const board: Board = {
       {
         "id": "alarm-list",
         "span": 8,
-        "height": 270
+        "height": 428
       },
       {
         "id": "links",
         "span": 4,
-        "height": 270
+        "height": 428
       }
     ]
   }

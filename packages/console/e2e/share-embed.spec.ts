@@ -80,7 +80,8 @@ test('create a share link, view the board unauthenticated, then revoke it', asyn
   await expect(viewMenu).toHaveCount(0);
 
   // 창이 줄면(태블릿 회전·분할 화면) 사용자가 아직 움직이지 않은 보드는 새 크기에 다시 맞춰진다 —
-  // 줄어든 캔버스 안에서 노드가 여전히 가운데 근처에 있다.
+  // 새 보드는 크기(1280×720)를 선언하므로 부품이 아니라 그 크기 전체가 줄어든 캔버스에 맞춰진다:
+  // 부품은 같은 비율로 작아지고, 통째로 캔버스 안에 있다.
   await sharePage.setViewportSize({ width: 640, height: 480 });
   await expect
     .poll(async () => (await sharePage.getByTestId('canvas').boundingBox())!.width)
@@ -90,8 +91,12 @@ test('create a share link, view the board unauthenticated, then revoke it', asyn
     .locator('[data-testid^="overlay-"]:not([data-testid="overlay-layer"])')
     .first()
     .boundingBox())!;
-  const nodeCenterX = movedNode.x + movedNode.width / 2;
-  expect(Math.abs(nodeCenterX - (smallCanvas.x + smallCanvas.width / 2))).toBeLessThan(2);
+  const fit = Math.min(1, smallCanvas.width / 1280, smallCanvas.height / 720);
+  expect(Math.abs(movedNode.width - nodeBox.width * (fit / Math.min(1, canvasBox.width / 1280, canvasBox.height / 720)))).toBeLessThan(2);
+  expect(movedNode.x).toBeGreaterThanOrEqual(smallCanvas.x);
+  expect(movedNode.y).toBeGreaterThanOrEqual(smallCanvas.y);
+  expect(movedNode.x + movedNode.width).toBeLessThanOrEqual(smallCanvas.x + smallCanvas.width + 1);
+  expect(movedNode.y + movedNode.height).toBeLessThanOrEqual(smallCanvas.y + smallCanvas.height + 1);
 
   // 확대/축소는 키보드로도 된다(WCAG 2.1.1) — 보드 뷰(보드 이름으로 불린다)에 포커스하고 `+`.
   const boardView = sharePage.getByRole('region', { name: 'Shared Board' });
