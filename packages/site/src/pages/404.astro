@@ -1,0 +1,14 @@
+---
+// What the host answers an address the site does not have with (404.html). Without it the host answers with the home page
+// and a 200, so a mistyped or retired address looks like a page.
+import Page from '../components/Page.astro';
+import { PATHS } from '../copy';
+---
+
+<Page locale="ko" page="home" title="없는 주소입니다 — U-Board" description="이 주소에는 페이지가 없습니다.">
+  <section class="missing">
+    <h1>없는 주소입니다</h1>
+    <p>주소가 바뀌었거나 페이지가 내려갔습니다. <a href={PATHS.gallery.ko}>갤러리</a>에서 보드를 찾아보세요.</p>
+    <p lang="en">There is no page at this address. <a href={PATHS.gallery.en}>See the gallery</a>.</p>
+  </section>
+</Page>

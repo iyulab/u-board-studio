@@ -33,6 +33,7 @@ const PAGES: Array<[string, string]> = [
   ['a gallery board drawn over a picture', '/gallery/heating-nixie/'],
   ['the JSON playground', '/playground/?board=seoul-air'],
   ['the try page', '/try/'],
+  ['the page for an address there is none at', '/404.html'],
 ];
 
 for (const [name, url] of PAGES) {
@@ -43,7 +44,7 @@ for (const [name, url] of PAGES) {
     await page.goto(url);
     // A board is drawn by script: it is on screen once a node of it is — the policy did not stop the script that draws it.
     await page.waitForLoadState('networkidle');
-    if (url !== '/gallery/') await expect(page.locator('[data-node-id], [data-u-widget], u-widget').first()).toBeAttached({ timeout: 20_000 });
+    if (url !== '/gallery/' && url !== '/404.html') await expect(page.locator('[data-node-id], [data-u-widget], u-widget').first()).toBeAttached({ timeout: 20_000 });
     expect(await violations(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
