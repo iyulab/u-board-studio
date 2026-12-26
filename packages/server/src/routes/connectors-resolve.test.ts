@@ -312,6 +312,18 @@ describe('connector resolve proxy', () => {
     }
   });
 
+  it('reads several refs in one request, answered in order — one that is not a ref reads disconnected beside the others', async () => {
+    (fetch as any).mockImplementation(async (url: URL) => jsonResponse({ name: String(url).split('/').pop() }));
+    const send = (refs: unknown) => request(app)
+      .post(`/api/workspaces/${workspaceId}/connectors/${connectorId}/resolve`)
+      .set('Cookie', memberCookie)
+      .send({ refs });
+    const res = await send([{ path: '/pumps/a', valuePath: 'name' }, {}, { path: '/pumps/b', valuePath: 'name' }]);
+    expect(res.status).toBe(200);
+    expect(res.body.results.map((r: { value?: unknown; quality: string }) => [r.value, r.quality])).toEqual([['a', 'live'], [undefined, 'disconnected'], ['b', 'live']]);
+    for (const refs of ['/pumps/a', Array.from({ length: 501 }, () => ({ path: '/pumps/a' }))]) expect((await send(refs)).status).toBe(400);
+  });
+
   it('returns 404 for an unknown connectorId', async () => {
     const res = await request(app)
       .post(`/api/workspaces/${workspaceId}/connectors/nonexistent/resolve`)

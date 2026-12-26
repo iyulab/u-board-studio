@@ -5,6 +5,10 @@ import { readSource, type ResolveState } from './resolve-connector.js';
 
 export const DISCONNECTED: ResolvedBinding = { value: undefined, quality: 'disconnected' };
 
+/** The most reads one batch request may ask for — more than a board draws, so that it only bounds the work a malformed or
+ *  hostile request can make the server do. */
+export const MAX_BATCH_BINDINGS = 500;
+
 /** Reads values from a workspace's data sources, as a board's bindings name them — a valid ref for a connector that
  *  exists, else `disconnected` without calling an upstream. Each connector is looked up once per reader, and upstream
  *  reads go through the shared reuse window (`resolveState`). Not gated: what reads a board's values for a share link

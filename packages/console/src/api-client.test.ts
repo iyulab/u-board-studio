@@ -188,11 +188,11 @@ describe('connector endpoints', () => {
     expect(fetch).toHaveBeenCalledWith('/api/workspaces/w1/connectors/c1', expect.objectContaining({ method: 'DELETE' }));
   });
 
-  it('resolveConnector POSTs the ref and returns value+quality', async () => {
-    (fetch as any).mockResolvedValueOnce({ ok: true, headers: new Headers(), status: 200, json: async () => ({ value: 'running', quality: 'live' }) });
+  it('resolveConnector POSTs the refs and returns their readings', async () => {
+    (fetch as any).mockResolvedValueOnce({ ok: true, headers: new Headers(), status: 200, json: async () => ({ results: [{ value: 'running', quality: 'live' }] }) });
     const ref = { path: '/pumps/a', valuePath: 'status' };
-    await expect(resolveConnector('w1', 'c1', ref)).resolves.toEqual({ value: 'running', quality: 'live' });
-    expect(fetch).toHaveBeenCalledWith('/api/workspaces/w1/connectors/c1/resolve', expect.objectContaining({ method: 'POST', body: JSON.stringify({ ref }) }));
+    await expect(resolveConnector('w1', 'c1', [ref])).resolves.toEqual([{ value: 'running', quality: 'live' }]);
+    expect(fetch).toHaveBeenCalledWith('/api/workspaces/w1/connectors/c1/resolve', expect.objectContaining({ method: 'POST', body: JSON.stringify({ refs: [ref] }) }));
   });
 });
 

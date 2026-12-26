@@ -357,11 +357,13 @@ export function deleteConnector(workspaceId: string, connectorId: string) {
   return request<void>(`/workspaces/${workspaceId}/connectors/${connectorId}`, { method: 'DELETE' });
 }
 
-export function resolveConnector(workspaceId: string, connectorId: string, ref: HttpRef) {
-  return request<ResolvedBinding>(
+/** Several reads of one data source, answered in the order they are asked. */
+export async function resolveConnector(workspaceId: string, connectorId: string, refs: HttpRef[]): Promise<ResolvedBinding[]> {
+  const { results } = await request<{ results: ResolvedBinding[] }>(
     `/workspaces/${workspaceId}/connectors/${connectorId}/resolve`,
-    { method: 'POST', body: JSON.stringify({ ref }) }
+    { method: 'POST', body: JSON.stringify({ refs }) }
   );
+  return results;
 }
 
 export interface ShareTokenSummary {

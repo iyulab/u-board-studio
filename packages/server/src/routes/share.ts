@@ -10,17 +10,13 @@ import { API_TOKEN_PREFIX, hashApiToken } from '../auth/api-token.js';
 import { findApiTokenByHash, touchApiTokenLastUsed } from '../db/api-tokens.js';
 import { findWorkspaceUser } from '../db/workspaces.js';
 import type { ResolveState } from '../resolve-connector.js';
-import { DISCONNECTED, upstreamReader as readerFor, type UpstreamReader } from '../upstream-reader.js';
+import { DISCONNECTED, MAX_BATCH_BINDINGS, upstreamReader as readerFor, type UpstreamReader } from '../upstream-reader.js';
 import type { ResolvedBinding } from '@iyulab/u-board/domain';
 import type { Connector } from '../db/connectors.js';
 import { elementFramesAddress } from '../element-frame.js';
 import { mediaOriginsOf } from '../media-origins.js';
 import { drawBoard, pictureOf, variablesOf } from '@iyulab/u-board/domain';
 import { createHash } from 'node:crypto';
-
-/** Upper bound on one batch resolve request. A board's own bindings are the only entries that
- * resolve, so this only bounds the work a malformed or hostile request can make the server do. */
-const MAX_BATCH_BINDINGS = 500;
 
 /** Bounds on the variable values one request may carry. A value is only ever compared with the board's own options, but
  * the request is hostile input like any other: a count and a length keep a malformed one from making the server work. */

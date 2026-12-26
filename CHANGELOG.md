@@ -20,6 +20,7 @@ do when upgrading. Each release's notes carry its section.
 
 ### Fixed
 
+- The console asks for all of a board's values on a data source in one request. It sent one per value, and while a source was slow to answer they filled the few connections a browser holds to a server: the board list, or a save, waited behind them for as long as half a minute.
 - The chat panel no longer tells the model that a data source it has just made is disconnected: it looked at the board before the editor had read the new source.
 - A shared link says above the board when a list its parts are made from gives no answer, and draws those parts once the list answers. They were missing without a word until the board was saved again or the page reloaded.
 
