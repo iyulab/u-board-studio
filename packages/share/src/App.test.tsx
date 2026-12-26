@@ -19,6 +19,9 @@ vi.mock('@iyulab/u-board/viewer', async () => {
         <button type="button" onClick={() => props.onNavigate?.({ board: 'b2' })}>
           go
         </button>
+        <button type="button" onClick={() => props.onVariable?.({ variable: 'line', value: 'L1' })}>
+          choose
+        </button>
         <button type="button" data-board={props.boardId} onClick={() => props.onTrigger?.({ name: 'pump-details', node: 'pump', state: 'fault', board: props.boardId })}>
           trigger
         </button>
@@ -358,6 +361,19 @@ describe('App', () => {
       fireEvent.click(screen.getByText('resolve'));
       await vi.waitFor(() => expect(screen.getByTestId('node-ids').textContent).toBe('after'));
       expect(fetch).toHaveBeenLastCalledWith('/api/share/boards/b1?v.line=L2', expect.objectContaining({ headers: { Authorization: 'Bearer tok', 'If-None-Match': '"1.ab12"' } }));
+    });
+
+    it('keeps a value a click chose in the address, and reads the board again at it', async () => {
+      const replaceState = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+      setLocation('?board=b1&token=tok&v.line=L2');
+      (fetch as any).mockResolvedValueOnce(board(1, '"1.ab12"')).mockResolvedValueOnce(board(1, '"1.cd34"', 'other'));
+      render(<App />);
+      await screen.findByTestId('viewer-page');
+      fireEvent.click(screen.getByText('choose'));
+      await vi.waitFor(() => expect(screen.getByTestId('node-ids').textContent).toBe('other'));
+      expect(replaceState).toHaveBeenCalledWith(null, '', '?board=b1&token=tok&v.line=L1');
+      expect(fetch).toHaveBeenLastCalledWith('/api/share/boards/b1?v.line=L1', expect.objectContaining({ headers: { Authorization: 'Bearer tok' } }));
+      replaceState.mockRestore();
     });
 
     it('reads the board at the address it always had when no value is asked', async () => {

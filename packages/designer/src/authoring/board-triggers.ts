@@ -22,6 +22,7 @@ export function boardTriggerEditing(board: Board, parts: readonly string[], edit
     // An item of an `each` part is a node `<part>/<key>`: a trigger on it may be for every item of the part.
     eachOf: node => (node.includes('/') && board.parts[node.split('/')[0]!]?.each !== undefined ? node.split('/')[0] : undefined),
     stateNamesOf: () => statuses,
+    variables: Object.fromEntries(Object.entries(board.variables ?? {}).map(([name, { options }]) => [name, Array.isArray(options) ? options : undefined])),
     onAdd: trigger => write(triggers => [...triggers, written(trigger)]),
     onReplace: (index, trigger) => write(triggers => triggers.map((t, i) => (i === index ? written(trigger, t) : t))),
     onRemove: index => write(triggers => triggers.filter((_, i) => i !== index)),

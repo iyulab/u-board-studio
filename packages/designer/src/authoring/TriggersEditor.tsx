@@ -16,6 +16,8 @@ export interface TriggersEditorProps {
   parts: readonly string[];
   /** The state names a part's states give — offered for «enters», «leaves» and «only when». */
   stateNamesOf: (part: string) => readonly string[];
+  /** The board's variables a click may give a value, each with the values it lists, if it lists them. None: the action is not offered. */
+  variables?: Readonly<Record<string, readonly string[] | undefined>>;
   /** How a part is named to the author; its id when left out. */
   nameOf?: (part: string) => string;
   /** The `each` part an item node belongs to — a trigger may then be for every item of it. */
@@ -32,10 +34,12 @@ interface Draft {
   every?: boolean;
   on: { event: TriggerEvent['event']; name: string; state: string };
   when?: { node: string; state: string };
-  do: Array<{ action: TriggerAction['action']; value: string }>;
+  /** `variable`: the one a `set-variable` gives `value`. `variables`: what a `go-to-board` hands the board gone to — kept as written, the form
+   *  does not edit it. */
+  do: Array<{ action: TriggerAction['action']; value: string; variable?: string; variables?: Record<string, string> }>;
 }
 
-const ACTION_FIELD = { 'open-link': 'url', focus: 'node', emit: 'name', 'go-to-board': 'board' } as const;
+const ACTION_FIELD = { 'open-link': 'url', focus: 'node', emit: 'name', 'go-to-board': 'board', 'set-variable': 'value' } as const;
 
 function draftOf(trigger: Trigger, group?: string): Draft {
   const on = trigger.on;
@@ -43,7 +47,12 @@ function draftOf(trigger: Trigger, group?: string): Draft {
     ...(group !== undefined && 'node' in on && on.node === group ? { every: true } : {}),
     on: { event: on.event, name: on.event === 'element' ? on.name : '', state: on.event === 'enter' || on.event === 'leave' ? on.state : '' },
     ...(trigger.when && { when: { node: trigger.when.node, state: ([] as string[]).concat(trigger.when.state).join(', ') } }),
-    do: trigger.do.map(action => ({ action: action.action, value: (action as Record<string, string>)[ACTION_FIELD[action.action]] })),
+    do: trigger.do.map(action => ({
+      action: action.action,
+      value: (action as unknown as Record<string, string>)[ACTION_FIELD[action.action]]!,
+      ...(action.action === 'set-variable' && { variable: action.variable }),
+      ...(action.action === 'go-to-board' && action.variables && { variables: action.variables }),
+    })),
   };
 }
 
@@ -70,7 +79,7 @@ function triggerOf(draft: Draft, node: string | undefined): { problem: 'incomple
   }
   if (draft.do.length === 0) return { problem: 'incomplete' };
   const actions: TriggerAction[] = [];
-  for (const { action, value } of draft.do) {
+  for (const { action, value, variable, variables } of draft.do) {
     const text = value.trim();
     if (text === '') return { problem: 'incomplete' };
     if (action === 'open-link') {
@@ -80,9 +89,13 @@ function triggerOf(draft: Draft, node: string | undefined): { problem: 'incomple
       if (!name(text)) return { problem: 'incomplete' };
       actions.push({ action, name: text });
     } else if (action === 'focus') actions.push({ action, node: text });
-    else {
+    else if (action === 'set-variable') {
+      // Only a click chooses a value: the action goes with no other event.
+      if (!variable || on.event !== 'click') return { problem: 'incomplete' };
+      actions.push({ action, variable, value: text });
+    } else {
       if (text.length > 100) return { problem: 'incomplete' };
-      actions.push({ action, board: text });
+      actions.push({ action, board: text, ...(variables && { variables }) });
     }
   }
   return { trigger: { on, ...(when && { when }), do: actions } };
@@ -93,7 +106,7 @@ function triggerOf(draft: Draft, node: string | undefined): { problem: 'incomple
  * entered or left — or, without a part, when the board opens. Each trigger is written as soon as it is complete and
  * one a board may hold; until then the form says what is missing, and the document keeps what it had.
  */
-export function TriggersEditor({ node, triggers, parts, stateNamesOf, nameOf, eachOf, onAdd, onReplace, onRemove, labels }: TriggersEditorProps) {
+export function TriggersEditor({ node, triggers, parts, stateNamesOf, variables, nameOf, eachOf, onAdd, onReplace, onRemove, labels }: TriggersEditorProps) {
   const group = node === undefined ? undefined : eachOf?.(node);
   const shown = (triggers ?? []).flatMap((trigger, index) =>
     node === undefined
@@ -113,7 +126,7 @@ export function TriggersEditor({ node, triggers, parts, stateNamesOf, nameOf, ea
           n={n + 1}
           current={trigger}
           fresh={fresh}
-          {...{ node, group, parts, stateNamesOf, nameOf, labels }}
+          {...{ node, group, parts, stateNamesOf, variables, nameOf, labels }}
           onWrite={next => onReplace(index, next)}
           onRemove={() => onRemove(index)}
         />
@@ -124,7 +137,7 @@ export function TriggersEditor({ node, triggers, parts, stateNamesOf, nameOf, ea
           n={shown.length + 1}
           current={undefined}
           fresh={fresh}
-          {...{ node, group, parts, stateNamesOf, nameOf, labels }}
+          {...{ node, group, parts, stateNamesOf, variables, nameOf, labels }}
           onWrite={next => {
             onAdd(next);
             setAdding(false);
@@ -141,6 +154,13 @@ export function TriggersEditor({ node, triggers, parts, stateNamesOf, nameOf, ea
   );
 }
 
+/** A new action of a kind, its fields empty — but for the variable a click sets, which starts at the board's first. */
+const actionOf = (action: TriggerAction['action'], variables: NonNullable<TriggersEditorProps['variables']>): Draft['do'][number] => ({
+  action,
+  value: '',
+  ...(action === 'set-variable' && { variable: Object.keys(variables)[0] }),
+});
+
 function TriggerRow({
   n,
   current,
@@ -149,6 +169,7 @@ function TriggerRow({
   group,
   parts,
   stateNamesOf,
+  variables = {},
   nameOf,
   labels,
   onWrite,
@@ -164,11 +185,13 @@ function TriggerRow({
   group?: string;
   parts: readonly string[];
   stateNamesOf: (part: string) => readonly string[];
+  variables?: TriggersEditorProps['variables'];
   nameOf?: (part: string) => string;
   labels: DesignerLabels;
   onWrite: (trigger: Trigger) => void;
   onRemove: () => void;
 }) {
+  const valuesId = useId();
   const [draft, setDraft] = useState(() => (current ? draftOf(current, group) : fresh));
   // A trigger arriving that this row did not write (Undo, a row removed above it) replaces the draft.
   const [seen, setSeen] = useState(current);
@@ -269,13 +292,26 @@ function TriggerRow({
           <div key={i} className="ub-panel__trigger-action" style={GROUP_STYLE}>
             <label className="ub-panel__field" style={FIELD_STYLE}>
               {labels.triggerAction.replace('{n}', k)}
-              <select value={action.action} onChange={e => setAction({ action: e.target.value as TriggerAction['action'], value: '' })}>
+              <select value={action.action} onChange={e => setAction(actionOf(e.target.value as TriggerAction['action'], variables))}>
                 <option value="open-link">{labels.triggerOpenLink}</option>
                 <option value="focus">{labels.triggerFocus}</option>
                 <option value="emit">{labels.triggerEmit}</option>
                 <option value="go-to-board">{labels.triggerGoToBoard}</option>
+                {(action.action === 'set-variable' || (draft.on.event === 'click' && Object.keys(variables).length > 0)) && <option value="set-variable">{labels.triggerSetVariable}</option>}
               </select>
             </label>
+            {action.action === 'set-variable' && (
+              <label className="ub-panel__field" style={FIELD_STYLE}>
+                {labels.triggerVariable.replace('{n}', k)}
+                <select value={action.variable} onChange={e => setAction({ ...action, variable: e.target.value })}>
+                  {[...new Set([...Object.keys(variables), action.variable ?? ''])].filter(Boolean).map(name => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {action.action === 'focus' ? (
               <label className="ub-panel__field" style={FIELD_STYLE}>
                 {labels.triggerFocusPart.replace('{n}', k)}
@@ -290,13 +326,23 @@ function TriggerRow({
               </label>
             ) : (
               <label className="ub-panel__field" style={FIELD_STYLE}>
-                {(action.action === 'open-link' ? labels.triggerLinkUrl : action.action === 'emit' ? labels.triggerEmitName : labels.triggerBoardId).replace('{n}', k)}
+                {(action.action === 'open-link' ? labels.triggerLinkUrl : action.action === 'emit' ? labels.triggerEmitName : action.action === 'set-variable' ? labels.triggerVariableValue : labels.triggerBoardId).replace('{n}', k)}
                 <input
                   value={action.value}
                   onChange={e => setAction({ ...action, value: e.target.value })}
-                  placeholder={action.action === 'open-link' ? 'https://example.com/asset/{{node}}' : action.action === 'emit' ? 'details' : ''}
+                  placeholder={action.action === 'open-link' ? 'https://example.com/asset/{{node}}' : action.action === 'emit' ? 'details' : action.action === 'set-variable' ? '{{key}}' : ''}
+                  list={action.action === 'set-variable' && variables[action.variable ?? ''] ? `${valuesId}-${i}` : undefined}
                 />
               </label>
+            )}
+            {action.action === 'set-variable' && (
+              <datalist id={`${valuesId}-${i}`}>
+                {(variables[action.variable ?? ''] ?? []).map(value => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </datalist>
             )}
             <button type="button" className="ub-action ub-action--icon" aria-label={labels.removeTriggerAction.replace('{n}', k)} onClick={() => change({ ...draft, do: draft.do.filter((_, j) => j !== i) })}>
               ×

@@ -185,6 +185,23 @@ describe('BoardEditorPage', () => {
     await waitFor(() => expect(api.getBoard).toHaveBeenCalledWith('w1', 'b2'));
   });
 
+  it('shows the value a click chooses while the board is viewed, and its own values again in Edit', async () => {
+    const board = {
+      variables: { line: { options: ['L1', 'L2'], default: 'L1' } },
+      parts: { name: { as: 'label', title: 'Line {{$line}}' }, second: { as: 'label', title: 'Second' } },
+      layout: { kind: 'grid' as const, items: ['name', 'second'] },
+      triggers: [{ on: { event: 'click' as const, part: 'second' }, do: [{ action: 'set-variable' as const, variable: 'line', value: 'L2' }] }],
+    };
+    vi.mocked(api.getBoard).mockResolvedValue({ id: 'b1', name: 'Floor 1', document: board, picture: PICTURE, updatedAt: 't', revision: 1 });
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: '보기' }));
+    const view = await screen.findByRole('region', { name: '보드 보기' });
+    await userEvent.click(within(view).getByRole('button'));
+    expect(within(view).getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: '편집' }));
+    await userEvent.click(screen.getByRole('button', { name: '보기' }));
+    expect(within(await screen.findByRole('region', { name: '보드 보기' })).getByRole('button')).toHaveAttribute('aria-pressed', 'false');
+  });
 
   it('edits where the parts of a canvas board are, and saves the board', async () => {
     const board = { parts: { t: { as: 'label', title: 'Plant' } }, layout: { kind: 'canvas' as const, size: [400, 300] as [number, number], place: { t: [10, 10] as [number, number] } } };

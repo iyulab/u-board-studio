@@ -6,9 +6,17 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The triggers editor writes `set-variable`: a click gives one of the board's variables a value, offered from the values it lists. In View the choice is drawn; Edit shows the board at its own values again.
+
 ### Changed
 
-- Follows `@iyulab/u-board` `^0.49.0` and `@iyulab/u-widgets` `^0.55.1`.
+- Follows `@iyulab/u-board` `^0.50.0` and `@iyulab/u-widgets` `^0.56.0`. The labels gain `triggerSetVariable`, `triggerVariable` and `triggerVariableValue`.
+
+### Fixed
+
+- Editing a trigger that shows another board keeps the `variables` it hands over.
 
 ## [0.3.0] - 2026-11-02
 

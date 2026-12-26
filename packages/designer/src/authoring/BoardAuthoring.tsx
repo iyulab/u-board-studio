@@ -76,7 +76,11 @@ export function BoardAuthoring({ initialBoard, adapters, sourceLabels, width, he
   const [lastSaved, setLastSaved] = useState(initialBoard);
   const isDirty = board !== lastSaved;
   const [mode, setModeState] = useState<AuthoringMode>(initialMode);
+  // What clicks on the board chose for its variables while it is viewed. Editing shows it at its own values again.
+  const [chosen, setChosen] = useState<Record<string, string>>({});
+  const choose = ({ variable, value }: { variable: string; value: string }) => setChosen(now => ({ ...now, [variable]: value }));
   const setMode = (next: AuthoringMode) => {
+    setChosen({});
     setModeState(next);
     onModeChange?.(next);
   };
@@ -107,8 +111,8 @@ export function BoardAuthoring({ initialBoard, adapters, sourceLabels, width, he
 
   const items = useItemLists(board, adapters);
   const drawOptions = useMemo<PictureOptions>(
-    () => ({ keysOf: data => keysIn(items.board, data, items.lists[data] ?? []), rowsOf: data => items.lists[data] ?? [] }),
-    [items]
+    () => ({ variables: chosen, keysOf: data => keysIn(items.board, data, items.lists[data] ?? []), rowsOf: data => items.lists[data] ?? [] }),
+    [items, chosen]
   );
   // What is drawn: the board, or — while a setting leaves it one that cannot be drawn — the newest board before it that
   // could be, with why the board is not.
@@ -393,7 +397,7 @@ export function BoardAuthoring({ initialBoard, adapters, sourceLabels, width, he
             height={height}
             labels={labels}
             clock={clock}
-            triggerHosting={{ boardId, onTrigger, onNavigate, linkOrigins }}
+            triggerHosting={{ boardId, onTrigger, onNavigate, onVariable: choose, linkOrigins }}
             parts={{
               movable,
               panel,
@@ -424,7 +428,7 @@ export function BoardAuthoring({ initialBoard, adapters, sourceLabels, width, he
             height={height}
             labels={labels}
             clock={clock}
-            triggerHosting={{ boardId, onTrigger, onNavigate, linkOrigins }}
+            triggerHosting={{ boardId, onTrigger, onNavigate, onVariable: choose, linkOrigins }}
             parts={{ movable, panel }}
             onEditCanvas={inCell === undefined ? id => setCell(cellIndex(board, id)) : undefined}
           />
@@ -439,6 +443,7 @@ export function BoardAuthoring({ initialBoard, adapters, sourceLabels, width, he
             boardId={boardId}
             onTrigger={onTrigger}
             onNavigate={onNavigate}
+            onVariable={choose}
             linkOrigins={linkOrigins}
             elementOrigins={elementOrigins}
             elementFrames={elementFrames}

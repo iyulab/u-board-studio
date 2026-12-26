@@ -12,9 +12,18 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+### Added
+
+- **A click on a board can choose what it shows.** A part's trigger may give one of the board's variables a value (`set-variable`), and what reads the variable is drawn again — in the console and in a shared link. The choice is kept in the address (`?v.<name>=<value>`), so a reload or a copied link opens the board at it.
+- **A trigger that shows another board can hand it values** — the item pressed, for one: a list of pumps opens the board of that pump. In the console; a shared link still opens one board only.
+- The console says above a board when a list its parts are made from gives no answer. Those parts were missing without a word.
+- The editor's triggers offer «choose a value on this board» for a click, on a board that declares variables.
+- New words for a control-room board: `change` and `polarity` on a figure, `flow` along a link or a line, the `glass` frame, scales cut in `segments`, a chart's `lastValue`.
+
 ### Changed
 
-- Built on `@iyulab/u-board` 0.49.0, `@iyulab/u-board-mcp` 0.34.0 and `@iyulab/u-widgets` 0.55.1. The value of a chart's reference line that has no label is drawn in full; it was cut off past the plot's right end.
+- **What a part only remembers is drawn as remembered**: while its source does not answer, the drawing inside the dashed frame is faded and without colour, so a status word in it no longer reads as the source's word of now.
+- Built on `@iyulab/u-board` 0.50.0, `@iyulab/u-board-mcp` 0.35.0 and `@iyulab/u-widgets` 0.56.0. A status card without a title draws its state and readings; it was left blank. The value of a chart's reference line that has no label is drawn in full; it was cut off past the plot's right end.
 - **A canvas that declares its `size` is shown edge to edge**, with no margin added around it: a 1600 × 900 board fills a 16:9 screen. A canvas without a size keeps its margin.
 - A bar, line or area chart names its series by their fields' labels and writes its values in the fields' format and unit, as a table does.
 - A field's `format` may be a plain spreadsheet number code: `"0.0%"` writes 0.994 as 99.4%. Such a value was shown as the source wrote it.

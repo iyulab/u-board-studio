@@ -36,7 +36,7 @@ export interface KindEditorProps<D extends ViewDocument> {
 }
 
 /** The host's side of a board's triggers — `ViewerPage`'s props of the same names. */
-export type TriggerHosting = Pick<TriggerHandlers, 'boardId' | 'onTrigger' | 'onNavigate' | 'linkOrigins'>;
+export type TriggerHosting = Pick<TriggerHandlers, 'boardId' | 'onTrigger' | 'onNavigate' | 'onVariable' | 'linkOrigins'>;
 
 /** The Edit / View switch. */
 export function ModeSwitch({ mode, onEdit, onView, labels }: { mode: AuthoringMode; onEdit: () => void; onView: () => void; labels: DesignerLabels }) {

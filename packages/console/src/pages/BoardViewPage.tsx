@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { KO_LABELS, ViewerPage, setMediaOrigins, type Adapter, type ViewDocument } from '@iyulab/u-board';
+import { BoardView, KO_LABELS, setMediaOrigins, type Adapter, type Board } from '@iyulab/u-board';
 import { getBoard, listConnectors, apiClock, type ConnectorSummary } from '../api-client.js';
 import { HttpConnectorAdapter } from '../http-connector-adapter.js';
 import './BoardEditorPage.css';
@@ -9,7 +9,7 @@ import { Loading } from '../design-system/Loading.js';
 
 type Shown = {
   name: string;
-  picture: ViewDocument;
+  board: Board;
   elementOrigins: readonly string[];
   elementFrames: string | undefined;
 };
@@ -17,17 +17,19 @@ type Shown = {
 /**
  * A board as the people who use it see it: drawn as it is stored, with no editor around it. A trigger that asks for
  * another board (`go-to-board`) opens that board's own screen here, so a board that leads to others can be walked
- * through without ever entering the editor.
+ * through without ever entering the editor. The values of the board's variables are in the address (`?v.line=L2`): what a
+ * click on the board chooses is kept there, and what the board before this one hands over arrives there.
  */
 export function BoardViewPage({ workspaceId }: { workspaceId: string }) {
   const { boardId } = useParams<{ boardId: string }>();
   // `?scripts=off` opens the board without running its script elements, as the editor does.
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const scriptsOff = searchParams.get('scripts') === 'off';
+  const variables = Object.fromEntries([...searchParams].filter(([key]) => key.startsWith('v.')).map(([key, value]) => [key.slice(2), value]));
   const navigate = useNavigate();
   const [shown, setShown] = useState<Shown | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [connectors, setConnectors] = useState<ConnectorSummary[]>([]);
+  const [connectors, setConnectors] = useState<ConnectorSummary[] | null>(null);
   const [connectorsError, setConnectorsError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export function BoardViewPage({ workspaceId }: { workspaceId: string }) {
         setMediaOrigins(board.mediaOrigins ?? ['self']);
         setShown({
           name: board.name,
-          picture: board.picture,
+          board: board.document,
           elementOrigins: board.elementOrigins ?? [],
           elementFrames: board.elementFrames,
         });
@@ -58,11 +60,14 @@ export function BoardViewPage({ workspaceId }: { workspaceId: string }) {
   useEffect(() => {
     listConnectors(workspaceId)
       .then(res => setConnectors(res.connectors))
-      .catch(() => setConnectorsError('데이터소스 목록을 불러오지 못했습니다'));
+      .catch(() => {
+        setConnectorsError('데이터소스 목록을 불러오지 못했습니다');
+        setConnectors([]);
+      });
   }, [workspaceId]);
 
   const adapters: readonly Adapter[] = useMemo(
-    () => connectors.map(c => new HttpConnectorAdapter(workspaceId, c.id, c.attribution, c.type === 'static' && c.sample)),
+    () => (connectors ?? []).map(c => new HttpConnectorAdapter(workspaceId, c.id, c.attribution, c.type === 'static' && c.sample)),
     [workspaceId, connectors]
   );
 
@@ -86,7 +91,8 @@ export function BoardViewPage({ workspaceId }: { workspaceId: string }) {
         <Alert>{loadError}</Alert>
       </div>
     );
-  if (!shown)
+  // The board reads its lists as it opens, so it waits for the data sources they come from.
+  if (!shown || !connectors)
     return (
       <div className="ub-editor">
         {header}
@@ -104,9 +110,13 @@ export function BoardViewPage({ workspaceId }: { workspaceId: string }) {
       {connectorsError && <Alert>{connectorsError}</Alert>}
       <div className="ub-editor-body">
         <div className="ub-editor-canvas">
-          <ViewerPage
+          <BoardView
             key={boardId}
-            document={shown.picture}
+            board={shown.board}
+            variables={variables}
+            onVariable={({ variable, value }) =>
+              setSearchParams(now => { now.set(`v.${variable}`, value); return now; }, { replace: true })
+            }
             adapters={adapters}
             ariaLabel={shown.name}
             labels={KO_LABELS}
@@ -114,7 +124,10 @@ export function BoardViewPage({ workspaceId }: { workspaceId: string }) {
             elementOrigins={shown.elementOrigins}
             elementFrames={elementFrames}
             boardId={boardId}
-            onNavigate={({ board }) => navigate(`/boards/${encodeURIComponent(board)}`)}
+            onNavigate={({ board, variables: handed }) => {
+              const query = new URLSearchParams(Object.entries(handed ?? {}).map(([name, value]) => [`v.${name}`, value])).toString();
+              navigate(`/boards/${encodeURIComponent(board)}${query && `?${query}`}`);
+            }}
           />
         </div>
       </div>

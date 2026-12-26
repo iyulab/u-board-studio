@@ -34,6 +34,11 @@ describe('boardTriggerEditing', () => {
     expect(current.triggers).toBeUndefined();
   });
 
+  it('offers the board’s variables, each with the values it lists', () => {
+    const { variables } = boardTriggerEditing({ ...board, variables: { line: { options: ['L1', 'L2'] }, day: { kind: 'date', default: '2026-11-03' } } }, [], () => {});
+    expect(variables).toEqual({ line: ['L1', 'L2'], day: undefined });
+  });
+
   it('changes nothing until it is asked to', () => {
     const edit = vi.fn();
     boardTriggerEditing(board, [], edit);

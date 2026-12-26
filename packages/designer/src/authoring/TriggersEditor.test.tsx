@@ -15,11 +15,11 @@ const board = (): GridView => ({
 });
 
 /** The editor over a board it edits, as an editor holds it; the board as written is shown for the test to read. */
-function Harness({ node, initial = board() }: { node?: string; initial?: GridView }) {
+function Harness({ node, initial = board(), variables }: { node?: string; initial?: GridView; variables?: Record<string, readonly string[] | undefined> }) {
   const [doc, setDoc] = useState(initial);
   return (
     <>
-      <TriggersEditor node={node} {...triggerEditing(doc, update => setDoc(update))} labels={L} />
+      <TriggersEditor node={node} {...triggerEditing(doc, update => setDoc(update))} variables={variables} labels={L} />
       <output>{JSON.stringify(doc.triggers ?? [])}</output>
     </>
   );
@@ -37,6 +37,34 @@ describe('TriggersEditor on a part', () => {
     // The row being added is now the board's first: it keeps its fields, and edits replace it.
     fireEvent.change(screen.getByLabelText(L.triggerEmitName.replace('{n}', '1')), { target: { value: 'pump-details' } });
     expect(written(container)).toEqual([{ on: { event: 'click', node: 'pump' }, do: [{ action: 'emit', name: 'pump-details' }] }]);
+  });
+
+  it('writes a click that chooses a value of a variable, and offers it on a click only', () => {
+    const { container } = render(<Harness node="pump" variables={{ line: ['L1', 'L2'], day: undefined }} />);
+    fireEvent.click(screen.getByRole('button', { name: L.addTrigger }));
+    fireEvent.change(screen.getByLabelText(L.triggerAction.replace('{n}', '1')), { target: { value: 'set-variable' } });
+    expect(written(container)).toEqual([]);
+    fireEvent.change(screen.getByLabelText(L.triggerVariableValue.replace('{n}', '1')), { target: { value: 'L2' } });
+    expect(written(container)).toEqual([{ on: { event: 'click', node: 'pump' }, do: [{ action: 'set-variable', variable: 'line', value: 'L2' }] }]);
+    // Another event cannot choose one: the board keeps what it had, and the form says it is not complete.
+    fireEvent.change(screen.getByLabelText(L.triggerEvent), { target: { value: 'enter' } });
+    fireEvent.change(screen.getByLabelText(L.triggerState), { target: { value: 'fault' } });
+    expect(written(container)).toHaveLength(1);
+    expect(written(container)[0].on.event).toBe('click');
+    expect(screen.getByText(L.triggerIncomplete)).toBeInTheDocument();
+  });
+
+  it('does not offer a value to choose on a board without variables', () => {
+    render(<Harness node="pump" />);
+    fireEvent.click(screen.getByRole('button', { name: L.addTrigger }));
+    expect(screen.queryByRole('option', { name: L.triggerSetVariable })).not.toBeInTheDocument();
+  });
+
+  it('keeps the values a trigger hands the board gone to while its board id is edited', () => {
+    const initial: GridView = { ...board(), triggers: [{ on: { event: 'click', node: 'pump' }, do: [{ action: 'go-to-board', board: 'b2', variables: { line: 'L2' } }] }] };
+    const { container } = render(<Harness node="pump" initial={initial} />);
+    fireEvent.change(screen.getByLabelText(L.triggerBoardId.replace('{n}', '1')), { target: { value: 'b3' } });
+    expect(written(container)[0].do).toEqual([{ action: 'go-to-board', board: 'b3', variables: { line: 'L2' } }]);
   });
 
   it('does not write a link a board may not open, and says why', () => {

@@ -68,7 +68,14 @@ export function App() {
   const boardId = params.get('board');
   const token = params.get('token');
   // The values the address asks the board's variables for: one set for the board, the value reads and every read after.
-  const askedKey = JSON.stringify(variablesInAddress(window.location.search));
+  // A click on the board that chooses a value changes the address with it, so the address stays a link to what is on screen.
+  const [askedKey, setAskedKey] = useState(() => JSON.stringify(variablesInAddress(window.location.search)));
+  const choose = useCallback(({ variable, value }: { variable: string; value: string }) => {
+    const query = new URLSearchParams(window.location.search);
+    query.set(`v.${variable}`, value);
+    window.history.replaceState(window.history.state, '', `?${query}`);
+    setAskedKey(JSON.stringify(variablesInAddress(query.toString())));
+  }, []);
   const [state, setState] = useState<NotShown | LoadedState>(
     boardId && token ? { kind: 'loading' } : { kind: 'malformed' }
   );
@@ -198,6 +205,7 @@ export function App() {
         boardId={boardId ?? undefined}
         onTrigger={tellEmbeddingPage}
         onNavigate={() => setStayedPut(true)}
+        onVariable={choose}
       />
       {stayedPut && (
         <p className="share-notice" role="status">

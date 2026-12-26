@@ -345,10 +345,13 @@ export interface AuthoringLabels {
   triggerFocus: string;
   triggerEmit: string;
   triggerGoToBoard: string;
+  triggerSetVariable: string;
   triggerFocusPart: string;
   triggerLinkUrl: string;
   triggerEmitName: string;
   triggerBoardId: string;
+  triggerVariable: string;
+  triggerVariableValue: string;
   removeTriggerAction: string;
   addTriggerAction: string;
   removeTrigger: string;
@@ -625,10 +628,13 @@ export const DEFAULT_AUTHORING_LABELS: AuthoringLabels = {
   triggerFocus: 'Bring a part into view',
   triggerEmit: 'Tell the page',
   triggerGoToBoard: 'Show another board',
+  triggerSetVariable: 'Choose a value on this board',
   triggerFocusPart: 'Part to show {n}',
   triggerLinkUrl: 'Link {n}',
   triggerEmitName: 'Event name {n}',
   triggerBoardId: 'Board id {n}',
+  triggerVariable: 'Variable {n}',
+  triggerVariableValue: 'Value {n}',
   removeTriggerAction: 'Remove action {n}',
   addTriggerAction: 'Add action',
   removeTrigger: 'Remove trigger {n}',

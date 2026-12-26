@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Routes, Route } from 'react-router';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router';
 import type { Board } from '@iyulab/u-board';
 import { toViewDocument } from '@iyulab/u-board/domain';
 import { BoardViewPage } from './BoardViewPage.js';
@@ -15,9 +15,14 @@ beforeEach(() => {
   vi.mocked(api.listConnectors).mockResolvedValue({ connectors: [] });
 });
 
+function Address() {
+  return <output data-testid="address">{useLocation().search}</output>;
+}
+
 function renderPage(boardId = 'b1') {
   return render(
     <MemoryRouter initialEntries={[`/boards/${boardId}`]}>
+      <Address />
       <Routes>
         <Route path="/boards/:boardId" element={<BoardViewPage workspaceId="w1" />} />
         <Route path="/boards/:boardId/edit" element={<div>editor page</div>} />
@@ -62,6 +67,25 @@ describe('BoardViewPage', () => {
     expect(api.getBoard).toHaveBeenCalledWith('w1', 'b2');
     expect(screen.queryByText('editor page')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: '편집' })).toHaveAttribute('href', '/boards/b2/edit');
+  });
+
+  it('hands the board gone to its variables, and keeps what a click chooses there in the address', async () => {
+    const line: Board = {
+      variables: { line: { options: ['L1', 'L2', 'L3'], default: 'L1' } },
+      parts: { name: { as: 'label', title: 'Line {{$line}}' }, third: { as: 'label', title: 'Third' } },
+      layout: { kind: 'grid', items: ['name', 'third'] },
+      triggers: [{ on: { event: 'click', part: 'third' }, do: [{ action: 'set-variable', variable: 'line', value: 'L3' }] }],
+    };
+    const to: Board = { ...linked, triggers: [{ on: { event: 'click', part: 'a' }, do: [{ action: 'go-to-board', board: 'b2', variables: { line: 'L2' } }] }] };
+    vi.mocked(api.getBoard).mockImplementation(async (_w: string, id: string) => (id === 'b1' ? stored('b1', 'Floor 1', to) : stored('b2', 'Line', line)));
+    renderPage();
+    await userEvent.click(within(await screen.findByRole('region', { name: 'Floor 1' })).getByRole('button'));
+
+    const board = await screen.findByRole('region', { name: 'Line' });
+    expect(screen.getByTestId('address')).toHaveTextContent('?v.line=L2');
+    await userEvent.click(within(board).getByRole('button'));
+    expect(screen.getByTestId('address')).toHaveTextContent('?v.line=L3');
+    expect(api.getBoard).toHaveBeenCalledTimes(2);
   });
 
   it('shows an error instead of staying on the loading placeholder when the board does not load', async () => {
