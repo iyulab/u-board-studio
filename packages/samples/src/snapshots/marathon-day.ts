@@ -27,9 +27,9 @@ export const snapshot: SampleSnapshot = {
       '/race/totals': { entered: 12000, onCourse: 8420, finished: 2310, updatedAt: RECORDED },
       '/race/conditions': {
         value: [
-          { id: 'heat', name: '폭염', note: '체감 31℃ — 주의보', state: 'warn', updatedAt: RECORDED },
-          { id: 'wind', name: '강풍', note: '순간 3 m/s — 특보 없음', state: 'ok', updatedAt: RECORDED },
-          { id: 'air', name: '대기질', note: '초미세먼지 12 — 좋음', state: 'ok', updatedAt: RECORDED },
+          { id: 'heat', name: '폭염', note: '체감 31℃', state: 'warn', updatedAt: RECORDED },
+          { id: 'wind', name: '강풍', note: '순간 3 m/s', state: 'ok', updatedAt: RECORDED },
+          { id: 'air', name: '대기질', note: '초미세먼지 12', state: 'ok', updatedAt: RECORDED },
         ],
         updatedAt: RECORDED,
       },

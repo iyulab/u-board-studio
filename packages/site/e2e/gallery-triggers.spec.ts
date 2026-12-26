@@ -12,7 +12,7 @@ for (const how of ['click', 'keyboard'] as const) {
     await page.goto('/gallery/solar-kiosk/', { waitUntil: 'domcontentloaded' });
     const board = page.locator('[data-sample-board="solar-kiosk"]');
     await board.scrollIntoViewIfNeeded();
-    const tile = board.getByRole('button', { name: /지구$/ }).first();
+    const tile = board.getByRole('button', { name: /^지구 / }).first();
     await expect(tile).toBeAttached({ timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const opened = context.waitForEvent('page');

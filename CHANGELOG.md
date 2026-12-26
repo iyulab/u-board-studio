@@ -12,17 +12,25 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+### Added
+
+- A data read takes an answer keyed by names as a list (`members`), one item per name.
+
 ### Changed
 
 - **The embedded database is PostgreSQL 19.** An installation whose `UBOARD_DATABASE_URL` is a directory path has its data carried across by itself the first time this version starts; a `postgres://` installation is not concerned.
 
   *When upgrading* an embedded installation: back up as always, have about three times the directory's size free beside it, and let the first start finish — the server answers once the data is across, and logs how many rows and where it kept the earlier database (`<directory>.postgres18`). Remove that one when the new version has served you well. If the volume is mounted on the database directory itself, rather than above it as the guide shows, the server does not start and changes nothing: move the database's files into a directory of the volume and name that one in `UBOARD_DATABASE_URL`.
 
+- The board check refuses a value or axis format no widget reads (`"xFormat": "month"`), with the ones it can be. A stored board that carries one draws as before; its next save is refused until the format is corrected.
+
 ### Fixed
 
 - The console asks for all of a board's values on a data source in one request. It sent one per value, and while a source was slow to answer they filled the few connections a browser holds to a server: the board list, or a save, waited behind them for as long as half a minute.
 - The chat panel no longer tells the model that a data source it has just made is disconnected: it looked at the board before the editor had read the new source.
 - A shared link says above the board when a list its parts are made from gives no answer, and draws those parts once the list answers. They were missing without a word until the board was saved again or the page reloaded.
+- A template element that is a button is announced by the words it shows, not by its part id.
+- A trigger reads a status its own element shows; a label no longer has to be laid over the element for it.
 
 ## [0.34.0] - 2026-12-26
 

@@ -12,7 +12,7 @@ All notable changes to this package are documented here. The format follows
 
 ### Changed
 
-- Follows `@iyulab/u-board` `^0.50.0` and `@iyulab/u-widgets` `^0.56.0`. The labels gain `triggerSetVariable`, `triggerVariable` and `triggerVariableValue`.
+- Follows `@iyulab/u-board` `^0.51.1` and `@iyulab/u-widgets` `^0.56.0`. The labels gain `triggerSetVariable`, `triggerVariable` and `triggerVariableValue`.
 
 ### Fixed
 
