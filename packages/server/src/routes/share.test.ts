@@ -445,6 +445,41 @@ describe('public share routes', () => {
     expect(state.status).toBe(200);
     expect(state.body.parts).toEqual({ 'pump/P1': { quality: 'live', observedAt: expect.any(String) }, 'pump/P2': { quality: 'live', observedAt: expect.any(String) } });
   });
+
+  it('says which list gave no answer, and never takes the picture without its parts for the whole one', async () => {
+    const plant = await createConnector(db, {
+      actorUserId: 'test-actor', workspaceId, name: 'Plant', baseUrl: 'https://plant.example.com', authType: 'none' });
+    const board: Board = {
+      data: { pumps: { from: plant.id, path: '/pumps', list: '/value', key: 'id' } },
+      parts: { pump: { as: 'stat', each: 'pumps', show: 'flow' } },
+      layout: { kind: 'grid', items: ['pump'] },
+    };
+    await updateBoard(db, workspaceId, boardId, { document: board });
+    const auth = `Bearer ${await createShareToken()}`;
+    const readBoard = (tag?: string) => {
+      const get = request(app).get(`/api/share/boards/${boardId}`).set('Authorization', auth);
+      return tag ? get.set('If-None-Match', tag) : get;
+    };
+    (fetch as any).mockImplementation(async () => { throw new TypeError('fetch failed'); });
+
+    const silent = await readBoard();
+    expect(silent.status).toBe(200);
+    expect(silent.body.picture.items).toEqual([]);
+    expect(silent.body.unread).toEqual({ pumps: 'transport' });
+    const whole = `"${silent.body.revision}"`;
+    expect(silent.headers.etag).not.toBe(whole);
+    // The same list still silent: nothing changed for a viewer that shows this.
+    expect((await readBoard(silent.headers.etag)).status).toBe(304);
+
+    (fetch as any).mockImplementation(async () => jsonResponse({ value: [{ id: 'P1', flow: 3 }] }));
+    await vi.waitFor(async () => {
+      const back = await readBoard(silent.headers.etag);
+      expect(back.status).toBe(200);
+      expect(back.body.picture.items.map((i: { id: string }) => i.id)).toEqual(['pump/P1']);
+      expect(back.body).not.toHaveProperty('unread');
+      expect(back.headers.etag).toBe(whole);
+    }, { timeout: 15_000, interval: 500 });
+  }, 20_000);
 });
 
 describe('a board that reads variables, asked for values by the request', () => {

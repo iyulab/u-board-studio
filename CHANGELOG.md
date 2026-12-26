@@ -12,6 +12,10 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+### Fixed
+
+- A shared link says above the board when a list its parts are made from gives no answer, and draws those parts once the list answers. They were missing without a word until the board was saved again or the page reloaded.
+
 ## [0.34.0] - 2026-12-26
 
 ### Added

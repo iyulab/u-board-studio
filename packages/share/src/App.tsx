@@ -5,7 +5,10 @@ import { API_BASE, fetchWithRetry, apiClock } from './api-base.js';
 import { variablesInAddress, variablesQuery } from './share-variables.js';
 import './App.css';
 
-type LoadedState = { name: string; document: ViewDocument; adapters: readonly Adapter[]; revision?: number; elementOrigins: readonly string[]; elementFrames: string };
+/** The lists that gave no answer when the picture was made, each with the reason its reader gave, if any. */
+type Unread = Record<string, string | null>;
+
+type LoadedState = { name: string; unread: Unread; document: ViewDocument; adapters: readonly Adapter[]; revision?: number; elementOrigins: readonly string[]; elementFrames: string };
 
 type BoardBody = {
   name: string;
@@ -14,6 +17,8 @@ type BoardBody = {
   /** The picture the board is drawn from, made by the server with its data's items as they are. */
   picture: ViewDocument;
   revision?: number;
+  /** Lists whose parts are missing from the picture because they did not answer. */
+  unread?: Unread;
   /** The origins this installation lets the board's elements load from. */
   elementOrigins?: string[];
   /** The origins the media of the board's widgets and its background may load from. */
@@ -48,6 +53,12 @@ export const SHARE_POLL_INTERVAL_MS = 30_000;
  *  own after an outage of any length, without a crowd of screens hammering a server that is starting. */
 export function retryDelayMs(attempt: number): number {
   return Math.min(2_000 * 2 ** attempt, 60_000);
+}
+
+/** What to say of lists that gave no answer — the short words the board's own parts say it in, each once. */
+export function unreadNotice(unread: Unread): string {
+  const { quality, reason: reasons } = KO_LABELS.qualityText.brief;
+  return [...new Set(Object.values(unread).map(reason => (reason && (reasons as Record<string, string | undefined>)[reason]) || quality.disconnected))].join(' · ');
 }
 
 /** How long the note that a shared link opens one board stays on screen. */
@@ -85,7 +96,8 @@ export function App() {
   // said which revision is current since the last check.
   // `etag` is the tag the server gave the picture on screen — it tells that picture from one at other values, so the board
   // is asked again with it, never with one the viewer makes up from the revision.
-  const shown = useRef<{ revision?: number; etag?: string; reading: boolean; heard: boolean }>({ reading: false, heard: false });
+  // `unread` is the lists missing from it, as text: while there are any, the board is asked for again at every poll.
+  const shown = useRef<{ revision?: number; etag?: string; unread: string; reading: boolean; heard: boolean }>({ unread: '{}', reading: false, heard: false });
 
   useEffect(() => {
     if (!boardId || !token) return;
@@ -122,8 +134,8 @@ export function App() {
           if (res.status === 404 || res.status === 401 || res.status === 403) return close({ kind: 'not-found' });
           if (!res.ok) return;
           const body = (await res.json()) as BoardBody;
-          // An answer that ignored the revision asked with (a proxy dropping the tag) is the same board.
-          if (!cancelled && body.revision !== shown.current.revision) show(body, res.headers?.get?.('ETag') ?? undefined);
+          // An answer that ignored the tag asked with (a proxy dropping it) is the same board, unless other lists answer now.
+          if (!cancelled && (body.revision !== shown.current.revision || JSON.stringify(body.unread ?? {}) !== shown.current.unread)) show(body, res.headers?.get?.('ETag') ?? undefined);
         })
         .catch(() => {})
         .finally(() => {
@@ -144,9 +156,10 @@ export function App() {
       const adapters: Adapter[] = body.connectorIds.map(id => new ShareConnectorAdapter(batcher, id, body.attributions?.[id], body.samples?.includes(id)));
       shown.current.revision = body.revision;
       shown.current.etag = etag;
+      shown.current.unread = JSON.stringify(body.unread ?? {});
       // Before the first widget of the board is drawn: the page reads the list each time a widget draws.
       setMediaOrigins(body.mediaOrigins ?? ['self']);
-      setState({ name: body.name, document: body.picture, adapters, revision: body.revision, elementOrigins: body.elementOrigins ?? [], elementFrames: body.elementFrames ?? `${API_BASE}/element-frames/${encodeURIComponent(boardId)}` });
+      setState({ name: body.name, unread: body.unread ?? {}, document: body.picture, adapters, revision: body.revision, elementOrigins: body.elementOrigins ?? [], elementFrames: body.elementFrames ?? `${API_BASE}/element-frames/${encodeURIComponent(boardId)}` });
     };
     read()
       .then(async res => {
@@ -158,9 +171,10 @@ export function App() {
         if (cancelled) return;
         show(body, res.headers?.get?.('ETag') ?? undefined);
         // A board with no bindings sends no value batch to carry the revision: when a whole poll went
-        // by without one, ask for the board itself — one request a poll either way.
+        // by without one, ask for the board itself — one request a poll either way. A board missing the
+        // parts of a silent list is asked for as well, until the list answers: a second request a poll, only then.
         check = setInterval(() => {
-          if (!shown.current.heard) refresh();
+          if (!shown.current.heard || shown.current.unread !== '{}') refresh();
           shown.current.heard = false;
         }, SHARE_POLL_INTERVAL_MS);
       })
@@ -191,28 +205,37 @@ export function App() {
 
   if ('kind' in state) return <Message state={state} onRetry={retryNow} />;
 
+  const missing = unreadNotice(state.unread);
+
   return (
-    <>
-      <ViewerPage
-        document={state.document}
-        adapters={state.adapters}
-        pollIntervalMs={SHARE_POLL_INTERVAL_MS}
-        ariaLabel={state.name}
-        labels={KO_LABELS}
-        clock={apiClock.now}
-        elementOrigins={state.elementOrigins}
-        elementFrames={state.elementFrames}
-        boardId={boardId ?? undefined}
-        onTrigger={tellEmbeddingPage}
-        onNavigate={() => setStayedPut(true)}
-        onVariable={choose}
-      />
+    <div className="share-board">
+      {missing && (
+        <p className="share-unread" role="status">
+          {missing}
+        </p>
+      )}
+      <div className="share-board__view">
+        <ViewerPage
+          document={state.document}
+          adapters={state.adapters}
+          pollIntervalMs={SHARE_POLL_INTERVAL_MS}
+          ariaLabel={state.name}
+          labels={KO_LABELS}
+          clock={apiClock.now}
+          elementOrigins={state.elementOrigins}
+          elementFrames={state.elementFrames}
+          boardId={boardId ?? undefined}
+          onTrigger={tellEmbeddingPage}
+          onNavigate={() => setStayedPut(true)}
+          onVariable={choose}
+        />
+      </div>
       {stayedPut && (
         <p className="share-notice" role="status">
           이 공유 링크는 보드 하나만 엽니다 — 다른 보드로는 이동하지 않습니다.
         </p>
       )}
-    </>
+    </div>
   );
 }
 

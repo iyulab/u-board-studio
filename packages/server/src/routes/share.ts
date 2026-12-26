@@ -49,12 +49,15 @@ function variablesInQuery(query: Request['query'], declared: ReadonlySet<string>
 
 /** An ETag that tells one picture of a board from another: the revision, and — when the request asks the board's
  * variables for values — those values, so a viewer that has the board at one set of values is not told that it
- * has it unchanged at another. A request that asks for none is tagged as it always was. */
-function etagOf(revision: number, asked: Record<string, string>): string {
-  const names = Object.keys(asked).sort();
-  if (names.length === 0) return `"${revision}"`;
-  const canonical = JSON.stringify(names.map(name => [name, asked[name]]));
-  return `"${revision}.${createHash('sha256').update(canonical).digest('hex').slice(0, 12)}"`;
+ * has it unchanged at another. So does `unread`, the lists that gave no answer: a picture drawn without their parts is
+ * never the board's picture, only the one of those same lists being silent. A request that asks for no value of a
+ * board that was read whole is tagged by the revision alone. */
+function etagOf(revision: number, asked: Record<string, string>, unread: Record<string, string | undefined> = {}): string {
+  const inOrder = (record: Record<string, string | undefined>) => Object.keys(record).sort().map(name => [name, record[name]]);
+  const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 12);
+  const values = Object.keys(asked).length > 0 ? `.${digest(inOrder(asked))}` : '';
+  const silent = Object.keys(unread).length > 0 ? `.unread-${digest(inOrder(unread))}` : '';
+  return `"${revision}${values}${silent}"`;
 }
 
 /** Every `(connectorId, ref)` pair a document declares via its bindings — widgets' and connectors' (`bindingsIn`) —
@@ -168,7 +171,16 @@ export function createShareRouter(config: AppConfig, resolveState: ResolveState)
       return;
     }
     // The board travels as it is stored, with the picture the viewer draws it from.
-    const { picture, variables } = await drawBoard(board.document, upstreamReader(token.workspaceId), { variables: asked });
+    const { picture, variables, unread } = await drawBoard(board.document, upstreamReader(token.workspaceId), { variables: asked });
+    const silent = Object.keys(unread);
+    if (silent.length > 0) {
+      // Drawn without the parts of a list that did not answer: a viewer showing that same picture is told nothing changed.
+      res.set('ETag', etagOf(board.revision, asked, unread));
+      if (req.fresh) {
+        res.status(304).end();
+        return;
+      }
+    }
     res.status(200).json({
       name: board.name,
       document: board.document,
@@ -176,6 +188,9 @@ export function createShareRouter(config: AppConfig, resolveState: ResolveState)
       // What the board's variables took at this request, and which asked values were not their options (they took
       // their defaults) — said only for a board that declares variables.
       ...(Object.keys(variables.values).length > 0 && { variables }),
+      // The lists whose parts are missing from the picture because they gave no answer, each with the reason when there is
+      // one — the viewer says so and asks for the board again until they answer.
+      ...(silent.length > 0 && { unread: Object.fromEntries(silent.map(data => [data, unread[data] ?? null])) }),
       revision: board.revision,
       elementOrigins: config.elementOrigins ?? [],
       mediaOrigins: mediaOriginsOf(config),

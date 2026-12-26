@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { App, SHARE_POLL_INTERVAL_MS, STAYED_PUT_MS, retryDelayMs, tellEmbeddingPage } from './App.js';
+import { App, SHARE_POLL_INTERVAL_MS, STAYED_PUT_MS, retryDelayMs, tellEmbeddingPage, unreadNotice } from './App.js';
 import { apiClock } from './api-base.js';
 
 vi.mock('@iyulab/u-board/viewer', async () => {
@@ -195,6 +195,35 @@ describe('App', () => {
       }
     });
 
+    it('says a list gave no answer, asks for the board at every poll, and draws it once the list answers', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        setLocation('?board=b1&token=tok');
+        const partial = { name: 'A', document: BOARD, picture: DOC, connectorIds: ['c1'], revision: 1, unread: { pumps: 'transport' } };
+        (fetch as any)
+          .mockResolvedValueOnce({ ok: true, headers: new Headers({ ETag: '"1.unread-a"' }), json: async () => partial })
+          .mockResolvedValueOnce(values(1))
+          .mockResolvedValueOnce({ ok: false, status: 304, headers: new Headers() })
+          .mockResolvedValueOnce(board('after', 1));
+        render(<App />);
+        expect(await screen.findByText('원천 응답 없음')).toHaveAttribute('role', 'status');
+        // A value batch was heard in this poll: the board is asked for all the same.
+        fireEvent.click(await screen.findByText('resolve'));
+        await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+
+        await vi.advanceTimersByTimeAsync(SHARE_POLL_INTERVAL_MS);
+        await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
+        expect(fetch).toHaveBeenLastCalledWith('/api/share/boards/b1', expect.objectContaining({ headers: { Authorization: 'Bearer tok', 'If-None-Match': '"1.unread-a"' } }));
+        expect(screen.getByRole('status')).toHaveTextContent('원천 응답 없음');
+
+        await vi.advanceTimersByTimeAsync(SHARE_POLL_INTERVAL_MS);
+        await vi.waitFor(() => expect(screen.getByTestId('node-ids').textContent).toBe('after'));
+        expect(screen.queryByRole('status')).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('reads nothing again while the revision stays the same', async () => {
       setLocation('?board=b1&token=tok');
       (fetch as any).mockResolvedValueOnce(board('before', 1)).mockResolvedValueOnce(values(1));
@@ -287,6 +316,11 @@ describe('App', () => {
     expect(await screen.findByText(/4초 뒤에 다시 시도합니다/)).toBeInTheDocument();
     window.dispatchEvent(new Event('online'));
     expect(await screen.findByTestId('viewer-page')).toBeInTheDocument();
+  });
+
+  it('names each reason once, and says plainly when a list gave none', () => {
+    expect(unreadNotice({ a: 'transport', b: 'transport', c: null })).toBe('원천 응답 없음 · 값 없음');
+    expect(unreadNotice({})).toBe('');
   });
 
   it('waits longer after each failed attempt, holding at a minute', () => {
