@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { BoardAuthoring, KO_DESIGNER_LABELS, type AuthoringMode } from '@iyulab/u-board-designer';
 import { setMediaOrigins, type Adapter, type Board } from '@iyulab/u-board';
@@ -217,12 +218,15 @@ export function BoardEditorPage({ workspaceId, userId }: { workspaceId: string; 
   async function reloadSaved() {
     try {
       const [board, sources] = await Promise.all([getBoard(workspaceId, boardId!), listConnectors(workspaceId)]);
-      setConnectors(sources.connectors);
-      setDocument(board.document);
       revision.current = board.revision;
-      setBoardName(board.name);
-      setSavedAt(new Date());
-      setEditorGeneration(g => g + 1);
+      // On screen before this answers: the assistant looks at the board next, through these sources.
+      flushSync(() => {
+        setConnectors(sources.connectors);
+        setDocument(board.document);
+        setBoardName(board.name);
+        setSavedAt(new Date());
+        setEditorGeneration(g => g + 1);
+      });
     } catch {
       setSaveError('보드를 불러오지 못했습니다');
     }

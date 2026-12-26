@@ -1,7 +1,23 @@
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import type { Adapter } from '@iyulab/u-board';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AssistantPanel } from './AssistantPanel.js';
+
+// What each look drew with, instead of a drawing: jsdom has no canvas to draw on.
+const drawnWith: number[] = [];
+vi.mock('./in-page-looker.js', () => ({
+  InPageLooker: class {
+    readonly picture = false;
+    constructor(private readonly setting: () => Promise<{ adapters: readonly unknown[] }>) {}
+    async look() {
+      drawnWith.push((await this.setting()).adapters.length);
+      return { report: { picture: { width: 1, height: 1 }, problems: [], quality: {}, console: [] } };
+    }
+  },
+}));
 
 const BOARD = { id: 'b1', name: 'Line 1', kind: 'grid' };
 const SETTINGS = { baseUrl: 'https://models.example.com/v1', model: 'test-model', apiKey: 'k' };
@@ -55,6 +71,36 @@ describe('the assistant panel', () => {
     expect(screen.getByText('보드에 그리기 · 변경 1개')).toBeInTheDocument();
     expect(onBoardChanged).toHaveBeenCalledTimes(1);
     expect(requests).toContain(`PATCH ${window.location.origin}/api/workspaces/w1/boards/b1`);
+  });
+
+  it('looks at the board it changed only once the editor has read it again, with the sources it reads now', async () => {
+    localStorage.setItem('ub-assistant-model', JSON.stringify(SETTINGS));
+    const patch = JSON.stringify({ board: 'b1', revision: 3, patch: [{ op: 'add', path: '/parts/a', value: { as: 'label', title: 'A' } }] });
+    let turn = 0;
+    vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
+      if (String(input).endsWith('/chat/completions')) {
+        turn += 1;
+        if (turn === 1) return sse({ tool_calls: [{ index: 0, id: 'c1', function: { name: 'patch_board', arguments: patch } }] });
+        if (turn === 2) return sse({ tool_calls: [{ index: 0, id: 'c2', function: { name: 'look', arguments: '{"board":"b1"}' } }] });
+        return sse({ content: '그렸습니다.' });
+      }
+      const answer = (init?.method ?? 'GET') === 'GET'
+        ? { id: 'b1', name: 'B', revision: 3, updatedAt: 't', document: { parts: {}, layout: { kind: 'grid', items: [] } } }
+        : { id: 'b1', revision: 4, advice: [] };
+      return new Response(JSON.stringify(answer), { headers: { 'Content-Type': 'application/json' } });
+    });
+    function Editor() {
+      const [adapters, setAdapters] = useState<readonly Adapter[]>([]);
+      // Slower than the model: the sources arrive well after it asked to look.
+      const readAgain = async () => {
+        await new Promise(resolve => setTimeout(resolve, 200));
+        flushSync(() => setAdapters([{ id: 'new', resolve: async () => ({ value: 1, quality: 'live' }) }]));
+      };
+      return <AssistantPanel workspaceId="w1" board={BOARD} lookSetting={{ adapters }} onBoardChanged={readAgain} onClose={() => {}} />;
+    }
+    render(<Editor />);
+    await userEvent.type(screen.getByRole('textbox', { name: '비서에게 보낼 말' }), '그려줘{Enter}');
+    await waitFor(() => expect(drawnWith).toEqual([1]), { timeout: 3000 });
   });
 
   it('holds the message while the author has unsaved edits', () => {

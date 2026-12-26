@@ -1,5 +1,5 @@
 import './zod-jitless.js';
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { boardTools, UBoardClient } from '@iyulab/u-board-mcp/tools';
 import { Button } from '../design-system/Button.js';
 import { FormField } from '../design-system/FormField.js';
@@ -60,7 +60,8 @@ export interface AssistantPanelProps {
   blocked?: string;
   /** What `look` draws the board with — the editor's data sources and settings. */
   lookSetting: LookSetting;
-  /** The board was changed by a tool: read it again into the editor. */
+  /** The board was changed by a tool: read it again into the editor, with its data sources. A `look` waits for this to
+   *  finish — by then `lookSetting` must be the new one — or a source the tools just made would read as disconnected. */
   onBoardChanged(): Promise<void> | void;
   onClose(): void;
 }
@@ -78,9 +79,10 @@ export function AssistantPanel({ workspaceId, board, blocked, lookSetting, onBoa
 
   // `look` draws with what the editor has now — its data sources arrive after the panel opens.
   const setting = useRef(lookSetting);
-  useEffect(() => {
+  useLayoutEffect(() => {
     setting.current = lookSetting;
   });
+  const reading = useRef<Promise<void> | void>(undefined);
 
   // The newest line stays in view as the conversation grows.
   useEffect(() => {
@@ -92,7 +94,7 @@ export function AssistantPanel({ workspaceId, board, blocked, lookSetting, onBoa
   function update(event: TurnEvent) {
     if (event.type === 'thinking') return setThinking(true);
     if (event.type === 'board-changed') {
-      void onBoardChanged();
+      reading.current = onBoardChanged();
       return;
     }
     if (event.type === 'follow-up') {
@@ -129,7 +131,10 @@ export function AssistantPanel({ workspaceId, board, blocked, lookSetting, onBoa
     try {
       // The tools reach this server as the signed-in person: their session, in the workspace they are in.
       const client = new UBoardClient(window.location.origin, { workspace: { id: workspaceId, name: '' } });
-      const tools = panelTools(boardTools(client, { boardState: false, looker: new InPageLooker(() => setting.current) }));
+      const tools = panelTools(boardTools(client, { boardState: false, looker: new InPageLooker(async () => {
+        await reading.current;
+        return setting.current;
+      }) }));
       if (history.current.length === 0) history.current.push({ role: 'system', content: systemPrompt(board, await readPrimer(tools), languageOf(words)) });
       history.current.push({ role: 'user', content: words });
       await runTurn(settings, history.current, tools, board, update, controller.signal);

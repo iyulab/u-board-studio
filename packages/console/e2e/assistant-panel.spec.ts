@@ -56,6 +56,12 @@ test('the chat panel draws on the open board with a model the person sets, and t
     await route.fulfill({ status: 200, headers: { 'Content-Type': 'text/event-stream', 'Access-Control-Allow-Origin': '*' }, body: answers[requests.length - 1] ?? sse({ content: '끝' }) });
   });
 
+  // The editor learns of the new source slowly — later than the model asks to look: the look waits for it.
+  await page.route(/\/api\/workspaces\/[^/]+\/connectors$/, async route => {
+    if (route.request().method() === 'GET') await new Promise(resolve => setTimeout(resolve, 2_500));
+    await route.continue();
+  });
+
   await page.getByRole('button', { name: /AI 비서/ }).click();
   const panel = page.getByRole('complementary', { name: 'AI 보드 비서' });
   // First the model: kept in this browser, called from it.

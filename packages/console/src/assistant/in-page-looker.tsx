@@ -24,9 +24,11 @@ const MAX_CONSOLE_LINES = 5;
 export class InPageLooker implements Looker {
   readonly picture = false;
 
-  constructor(private readonly setting: () => LookSetting) {}
+  /** `setting` is asked at each look, and may take its time: an editor reading its data sources again answers when it has them. */
+  constructor(private readonly setting: () => LookSetting | Promise<LookSetting>) {}
 
   async look(request: LookRequest, saved: ViewDocument): Promise<LookResult> {
+    const { adapters, clock, elementOrigins, elementFrames } = await this.setting();
     const document = request.appearance ? { ...saved, appearance: request.appearance } : saved;
     const stage = window.document.createElement('div');
     stage.setAttribute('aria-hidden', 'true');
@@ -39,7 +41,6 @@ export class InPageLooker implements Looker {
     const onError = (event: ErrorEvent) => errors.push(event.message);
     window.addEventListener('error', onError);
     try {
-      const { adapters, clock, elementOrigins, elementFrames } = this.setting();
       root.render(
         <ViewerPage
           document={document}

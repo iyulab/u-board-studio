@@ -14,6 +14,7 @@ do when upgrading. Each release's notes carry its section.
 
 ### Fixed
 
+- The chat panel no longer tells the model that a data source it has just made is disconnected: it looked at the board before the editor had read the new source.
 - A shared link says above the board when a list its parts are made from gives no answer, and draws those parts once the list answers. They were missing without a word until the board was saved again or the page reloaded.
 
 ## [0.34.0] - 2026-12-26
