@@ -2,11 +2,11 @@
   "about": "Breaking releases not yet adopted — a new major, or below 1.0 a new minor (give `minor` too) — each with why and until when. Read by scripts/check-dependency-drift.mjs: an entry past its reviewBy date, or one matching nothing outdated, fails the check. Remove an entry in the commit that adopts the major.",
   "deferrals": [
     {
-      "package": "@electric-sql/pglite",
+      "package": "pglite-postgres18:@electric-sql/pglite@^0.5.17",
       "major": 0,
       "minor": 6,
-      "reason": "0.6 is PostgreSQL 19 and does not open a data directory made by 0.5 (PostgreSQL 18); an installation on the embedded database would stop at start after an upgrade. Adopt it together with a tested step that carries an existing directory's data across",
-      "reviewBy": "2027-01-22"
+      "reason": "Kept on purpose at the last line that is PostgreSQL 18: it only reads the data directory of an installation from 0.34.0 or before, to carry it across to the current engine (packages/server/src/embedded-database.ts). It is never raised; it goes away with that step, once installations that old are no longer upgraded directly",
+      "reviewBy": "2027-06-30"
     }
   ]
 }

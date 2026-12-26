@@ -23,7 +23,7 @@
     "node": ">=22.22.0"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.5.17",
+    "@electric-sql/pglite": "^0.6.4",
     "@iyulab/u-board": "^0.50.0",
     "@iyulab/u-board-designer": "*",
     "acorn": "^8.19.0",
@@ -32,6 +32,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.0",
     "pg": "^8.23.0",
+    "pglite-postgres18": "npm:@electric-sql/pglite@^0.5.17",
     "undici": "^8.11.2"
   },
   "devDependencies": {

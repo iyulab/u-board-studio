@@ -1,5 +1,6 @@
 import { Pool, type PoolClient } from 'pg';
 import { PGlite } from '@electric-sql/pglite';
+import { openEmbeddedDatabase } from './embedded-database.js';
 
 export interface DbClient {
   query<T = unknown>(sql: string, params?: unknown[]): Promise<{ rows: T[]; rowCount: number | null }>;
@@ -356,8 +357,9 @@ export async function createDb(url: string): Promise<Database> {
     return Object.assign(new PgDbClient(pool), { close: () => pool.end() });
   }
   // `:memory:` (tests) or any local path (local `npm run dev` default) both use PGlite — a real
-  // Postgres engine compiled to WASM, not a mock, so the SQL executed is identical to production.
-  return openPglite(url === ':memory:' ? new PGlite() : new PGlite(url));
+  // Postgres engine compiled to WASM, not a mock, so the SQL executed is identical to production. A path whose data an
+  // earlier major made is carried across first.
+  return openPglite(url === ':memory:' ? new PGlite() : await openEmbeddedDatabase(url, SCHEMA_SQL));
 }
 
 /** An embedded PGlite engine as a database, its schema brought up to date — the one path every

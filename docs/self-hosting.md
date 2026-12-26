@@ -273,6 +273,15 @@ server brings its database tables up to date when it starts. A release's notes l
 it stood at that version. Those steps are
 cumulative, so a newer image can start on a database from any older one — versions can be skipped.
 
+An embedded database made by an earlier PostgreSQL major is carried across on that first start: the
+server reads it into a new directory, compares every table, and only then puts the new one in its place.
+The earlier one is kept beside it as `<directory>.postgres18`, for you to remove. This needs about three
+times the directory's size free in the volume, and the volume mounted above the directory (`/data` for
+`/data/u-board`), as in the example. The server does not answer until it is done — keep a platform's
+health check from stopping it meanwhile; stopped anyway, it begins again at the next start. To go back
+to the older image, stop the server, move `<directory>` away and give `<directory>.postgres18` its name:
+it holds everything up to the upgrade.
+
 An upgrade is not undone by starting the older image again: the tables it changed stay changed, and
 the older server is not built to read them. To go back, restore the backup taken before the
 upgrade.

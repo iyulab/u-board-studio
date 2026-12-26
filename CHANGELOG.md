@@ -12,6 +12,12 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+### Changed
+
+- **The embedded database is PostgreSQL 19.** An installation whose `UBOARD_DATABASE_URL` is a directory path has its data carried across by itself the first time this version starts; a `postgres://` installation is not concerned.
+
+  *When upgrading* an embedded installation: back up as always, have about three times the directory's size free beside it, and let the first start finish — the server answers once the data is across, and logs how many rows and where it kept the earlier database (`<directory>.postgres18`). Remove that one when the new version has served you well. If the volume is mounted on the database directory itself, rather than above it as the guide shows, the server does not start and changes nothing: move the database's files into a directory of the volume and name that one in `UBOARD_DATABASE_URL`.
+
 ### Fixed
 
 - The chat panel no longer tells the model that a data source it has just made is disconnected: it looked at the board before the editor had read the new source.
