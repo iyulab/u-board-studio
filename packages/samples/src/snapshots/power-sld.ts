@@ -18,12 +18,12 @@ export const snapshot: SampleSnapshot = {
       },
       "/ems/feeders": {
         "value": [
-          { "id": "F1", "breaker": "closed", "kw": 412, "updatedAt": "2026-10-15T05:29:45Z" },
-          { "id": "F2", "breaker": "closed", "kw": 318, "updatedAt": "2026-10-15T05:29:45Z" },
-          { "id": "F3", "breaker": "closed", "kw": 186, "updatedAt": "2026-10-15T05:29:45Z" },
-          { "id": "F4", "breaker": "tripped", "kw": 0, "updatedAt": "2026-10-15T05:29:45Z" },
-          { "id": "F5", "breaker": "closed", "kw": 96, "updatedAt": "2026-10-15T05:29:45Z" },
-          { "id": "F6", "breaker": "open", "kw": 0, "updatedAt": "2026-10-15T05:29:45Z" }
+          { "id": "F1", "name": "생산동 A", "breaker": "closed", "kw": 412, "updatedAt": "2026-10-15T05:29:45Z" },
+          { "id": "F2", "name": "생산동 B", "breaker": "closed", "kw": 318, "updatedAt": "2026-10-15T05:29:45Z" },
+          { "id": "F3", "name": "공조", "breaker": "closed", "kw": 186, "updatedAt": "2026-10-15T05:29:45Z" },
+          { "id": "F4", "name": "컴프레서", "breaker": "tripped", "kw": 0, "updatedAt": "2026-10-15T05:29:45Z" },
+          { "id": "F5", "name": "조명 · 사무", "breaker": "closed", "kw": 96, "updatedAt": "2026-10-15T05:29:45Z" },
+          { "id": "F6", "name": "냉각탑", "breaker": "open", "kw": 0, "updatedAt": "2026-10-15T05:29:45Z" }
         ]
       },
       "/ems/demand": {

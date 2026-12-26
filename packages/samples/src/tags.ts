@@ -21,7 +21,6 @@ export type Domain = keyof typeof DOMAINS;
 
 /** How a board looks — a family of visual styles, so a visitor can find the ones near the screen they have in mind. */
 export const STYLES = {
-  operations: { ko: '실무 운영 화면', en: 'Operations screen' },
   'control-room': { ko: '관제 상황판', en: 'Control room' },
   drawing: { ko: '도면·지도', en: 'Drawings & maps' },
   signage: { ko: '안내판·사이니지', en: 'Signage' },

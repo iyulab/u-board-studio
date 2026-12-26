@@ -1,361 +1,148 @@
-// A water treatment plant's transfer system as a SCADA screen draws it: the intake well, three pumps in parallel,
-// the clear well and the two reservoirs it feeds, each value on its place in the process. Grey for what is normal,
-// colour only for what is not (ISA-101 high-performance HMI): a running pump is not green, a tripped one is red.
-// No public source carries a plant's SCADA tags, so the values are example data written for the board.
+// A water treatment plant's transfer system, drawn as the hydraulic section an engineer sketches first: the ground cut
+// open, the plant low on the left and the two reservoirs up on the hill, so that why the pumps are there is in the
+// picture. Water is one blue everywhere — in the tanks, in the pipes, in the flow's curve — and nothing else is; a pump
+// that has tripped is the only red. No public source publishes a plant's SCADA values, so they are example data.
 
 import type { Board } from '@iyulab/u-board/domain';
+import { CONDENSED, FIGURES, WORDS, drawing } from '../drawing-kit.js';
 import type { SamplePack } from '../sample-pack.js';
 import { snapshot } from '../snapshots/water-pumps.js';
 
+const GROUND = drawing(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2530"/><stop offset="1" stop-color="#14414f"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#s)"/>
+<path d="M0 500 H1010 C1090 500 1100 430 1150 420 C1200 410 1215 250 1290 240 H1600 V900 H0Z" fill="#0f2f3a"/>
+<path d="M0 500 H1010 C1090 500 1100 430 1150 420 C1200 410 1215 250 1290 240 H1600" fill="none" stroke="#4f7a86" stroke-width="3"/>
+<path d="M0 560 H1040 C1130 560 1140 500 1190 486 C1250 470 1260 330 1330 316 H1600 V900 H0Z" fill="#0c2831"/>
+<path d="M0 622 H1080 C1180 622 1200 590 1250 580 C1320 566 1330 520 1390 508 H1600 V900 H0Z" fill="#0a2029"/>
+<rect y="652" width="1600" height="248" fill="#081a21"/>
+</svg>`);
+
 const board: Board = {
-  "data": {
-    "levels": {
-      "from": "scada",
-      "path": "/scada/levels",
-      "time": "updatedAt",
-      "fresh": 60,
-      "fields": {
-        "intake": {
-          "label": "착수정 수위",
-          "unit": "m"
-        },
-        "clearWell": {
-          "unit": "%"
-        },
-        "reservoirA": {
-          "unit": "%"
-        },
-        "reservoirB": {
-          "unit": "%"
-        }
-      }
+  board: {
+    theme: 'dark',
+    accent: '#3cc4ea',
+    skin: {
+      palette: { paper: '#081a21', ink: '#eef7fa', muted: '#93b4bf', rule: '#24424d', backdrop: '#0c2530' },
+      font: WORDS,
     },
-    "pumps": {
-      "from": "scada",
-      "path": "/scada/pumps",
-      "list": "/value",
-      "key": "id",
-      "time": "updatedAt",
-      "fresh": 60,
-      "fields": {
-        "state": {
-          "label": "P-101",
-          "names": {
-            "running": "운전",
-            "standby": "대기",
-            "fault": "고장 정지",
-            "maintenance": "정비",
-            "*": "알 수 없음"
-          },
-          "state": {
-            "running": "idle",
-            "standby": "idle",
-            "fault": "alarm",
-            "maintenance": "warn",
-            "*": "warn"
-          }
-        },
-        "pressure": {
-          "label": "토출 압력(bar)"
-        },
-        "state-2": {
-          "at": "/state",
-          "state": {
-            "running": "idle",
-            "standby": "idle",
-            "fault": "alarm",
-            "maintenance": "warn",
-            "*": "warn"
-          }
-        },
-        "state-3": {
-          "label": "P-102",
-          "names": {
-            "running": "운전",
-            "standby": "대기",
-            "fault": "고장 정지",
-            "maintenance": "정비",
-            "*": "알 수 없음"
-          },
-          "at": "/state",
-          "state": {
-            "running": "idle",
-            "standby": "idle",
-            "fault": "alarm",
-            "maintenance": "warn",
-            "*": "warn"
-          }
-        },
-        "state-4": {
-          "label": "P-103",
-          "names": {
-            "running": "운전",
-            "standby": "대기",
-            "fault": "고장 정지",
-            "maintenance": "정비",
-            "*": "알 수 없음"
-          },
-          "at": "/state",
-          "state": {
-            "running": "idle",
-            "standby": "idle",
-            "fault": "alarm",
-            "maintenance": "warn",
-            "*": "warn"
-          }
-        }
-      }
-    },
-    "quality": {
-      "from": "scada",
-      "path": "/scada/quality",
-      "time": "updatedAt",
-      "fresh": 60,
-      "fields": {
-        "flow": {
-          "label": "송수 유량",
-          "unit": "m³/h"
-        },
-        "turbidity": {
-          "label": "탁도",
-          "unit": "NTU"
-        },
-        "chlorine": {
-          "label": "잔류염소",
-          "unit": "mg/L"
-        }
-      }
-    },
-    "flow-trend": {
-      "from": "scada",
-      "path": "/scada/flow-trend",
-      "list": "/value",
-      "fresh": 60,
-      "answerTime": "/updatedAt"
-    }
+    fonts: [CONDENSED],
   },
-  "parts": {
-    "intake-level": {
-      "as": "stat",
-      "of": "levels",
-      "show": "intake"
-    },
-    "pump-P-101": {
-      "as": "stat-list",
-      "of": "pumps[P-101]",
-      "show": [
-        "state",
-        "pressure"
-      ],
-      "state": "state-2"
-    },
-    "pump-P-102": {
-      "as": "stat-list",
-      "of": "pumps[P-102]",
-      "show": [
-        "state-3",
-        "pressure"
-      ],
-      "state": "state-2"
-    },
-    "pump-P-103": {
-      "as": "stat-list",
-      "of": "pumps[P-103]",
-      "show": [
-        "state-4",
-        "pressure"
-      ],
-      "state": "state-2"
-    },
-    "clear-well": {
-      "as": "gauge",
-      "of": "levels",
-      "show": "clearWell",
-      "subtitle": "정수지 수위",
-      "thresholds": [
-        {
-          "to": 25,
-          "color": "orange"
-        },
-        {
-          "to": 100,
-          "color": "#6b7680"
-        }
-      ],
-      "max": 100
-    },
-    "transfer-flow": {
-      "as": "stat",
-      "of": "quality",
-      "show": "flow"
-    },
-    "reservoirA": {
-      "as": "gauge",
-      "of": "levels",
-      "show": "reservoirA",
-      "subtitle": "1 배수지 수위",
-      "thresholds": [
-        {
-          "to": 25,
-          "color": "orange"
-        },
-        {
-          "to": 100,
-          "color": "#6b7680"
-        }
-      ],
-      "max": 100
-    },
-    "reservoirB": {
-      "as": "gauge",
-      "of": "levels",
-      "show": "reservoirB",
-      "subtitle": "2 배수지 수위",
-      "thresholds": [
-        {
-          "to": 25,
-          "color": "orange"
-        },
-        {
-          "to": 100,
-          "color": "#6b7680"
-        }
-      ],
-      "max": 100
-    },
-    "flow-trend": {
-      "as": "chart.line",
-      "of": "flow-trend",
-      "title": "송수 유량 (m³/h, 6시간)",
-      "x": "t",
-      "y": "flow",
-      "xFormat": "time",
-      "valueAxisZero": false,
-      "series": [
-        {
-          "label": "송수 유량",
-          "symbol": "none",
-          "color": "#4a555b"
-        }
-      ]
-    },
-    "turbidity": {
-      "as": "stat",
-      "of": "quality",
-      "show": "turbidity"
-    },
-    "chlorine": {
-      "as": "stat",
-      "of": "quality",
-      "show": "chlorine"
-    }
+  statuses: {
+    flowing: { tone: 'accent', label: '운전', emphasis: 'blink' },
+    fault: { tone: 'alarm', label: '고장 정지', emphasis: 'hatch' },
+    stopped: { tone: 'idle', label: '정지' },
   },
-  "layout": {
-    "kind": "canvas",
-    "size": [
-      1280,
-      780
-    ],
-    "background": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221280%22%20height%3D%22780%22%20viewBox%3D%220%200%201280%20780%22%3E%0A%3Crect%20width%3D%221280%22%20height%3D%22780%22%20fill%3D%22%23e6e9eb%22%2F%3E%0A%3Crect%20x%3D%2250%22%20y%3D%22200%22%20width%3D%22160%22%20height%3D%22220%22%20rx%3D%226%22%20fill%3D%22var(--u-widget-bg%2C%20%23f1f3f4)%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%2260%22%20y%3D%22222%22%20font-size%3D%2213%22%20fill%3D%22var(--u-widget-text%2C%20%234a555b)%22%20text-anchor%3D%22start%22%20font-family%3D%22sans-serif%22%3E%EC%B0%A9%EC%88%98%EC%A0%95%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20210%20310%20H%20250%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M%20250%20230%20V%20490%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Ctext%20x%3D%22242%22%20y%3D%22542%22%20font-size%3D%2213%22%20fill%3D%22var(--u-widget-text%2C%20%234a555b)%22%20text-anchor%3D%22end%22%20font-family%3D%22sans-serif%22%3E%ED%9D%A1%EC%9E%85%20%ED%97%A4%EB%8D%94%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20250%20230%20H%20270%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M%20330%20230%20H%20600%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Ccircle%20cx%3D%22300%22%20cy%3D%22230%22%20r%3D%2230%22%20fill%3D%22var(--u-widget-bg%2C%20%23f1f3f4)%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M%20286%20212%20L%20322%20230%20L%20286%20248%20Z%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%0A%3Ctext%20x%3D%22300%22%20y%3D%22280%22%20font-size%3D%2213%22%20fill%3D%22var(--u-widget-text%2C%20%234a555b)%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3EP-101%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20250%20360%20H%20270%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M%20330%20360%20H%20600%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Ccircle%20cx%3D%22300%22%20cy%3D%22360%22%20r%3D%2230%22%20fill%3D%22var(--u-widget-bg%2C%20%23f1f3f4)%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M%20286%20342%20L%20322%20360%20L%20286%20378%20Z%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%0A%3Ctext%20x%3D%22300%22%20y%3D%22410%22%20font-size%3D%2213%22%20fill%3D%22var(--u-widget-text%2C%20%234a555b)%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3EP-102%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20250%20490%20H%20270%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M%20330%20490%20H%20600%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Ccircle%20cx%3D%22300%22%20cy%3D%22490%22%20r%3D%2230%22%20fill%3D%22var(--u-widget-bg%2C%20%23f1f3f4)%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%0A%3Cpath%20d%3D%22M%20286%20472%20L%20322%20490%20L%20286%20508%20Z%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%0A%3Ctext%20x%3D%22300%22%20y%3D%22540%22%20font-size%3D%2213%22%20fill%3D%22var(--u-widget-text%2C%20%234a555b)%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3EP-103%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20600%20230%20V%20490%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M%20600%20350%20H%20660%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Ctext%20x%3D%22608%22%20y%3D%22542%22%20font-size%3D%2213%22%20fill%3D%22var(--u-widget-text%2C%20%234a555b)%22%20text-anchor%3D%22start%22%20font-family%3D%22sans-serif%22%3E%ED%86%A0%EC%B6%9C%20%ED%97%A4%EB%8D%94%3C%2Ftext%3E%0A%3Crect%20x%3D%22660%22%20y%3D%22200%22%20width%3D%22170%22%20height%3D%22300%22%20rx%3D%226%22%20fill%3D%22var(--u-widget-bg%2C%20%23f1f3f4)%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22670%22%20y%3D%22222%22%20font-size%3D%2213%22%20fill%3D%22var(--u-widget-text%2C%20%234a555b)%22%20text-anchor%3D%22start%22%20font-family%3D%22sans-serif%22%3E%EC%A0%95%EC%88%98%EC%A7%80%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20830%20350%20H%201010%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Ccircle%20cx%3D%22885%22%20cy%3D%22350%22%20r%3D%2215%22%20fill%3D%22var(--u-widget-bg%2C%20%23f1f3f4)%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22885%22%20y%3D%22355%22%20font-size%3D%2213%22%20fill%3D%22var(--u-widget-text%2C%20%234a555b)%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3EFT%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%201010%20235%20V%20485%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Crect%20x%3D%221040%22%20y%3D%22150%22%20width%3D%22210%22%20height%3D%22170%22%20rx%3D%226%22%20fill%3D%22var(--u-widget-bg%2C%20%23f1f3f4)%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%221050%22%20y%3D%22172%22%20font-size%3D%2213%22%20fill%3D%22var(--u-widget-text%2C%20%234a555b)%22%20text-anchor%3D%22start%22%20font-family%3D%22sans-serif%22%3E1%20%EB%B0%B0%EC%88%98%EC%A7%80%3C%2Ftext%3E%3Cpath%20d%3D%22M%201010%20235%20H%201040%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Crect%20x%3D%221040%22%20y%3D%22400%22%20width%3D%22210%22%20height%3D%22170%22%20rx%3D%226%22%20fill%3D%22var(--u-widget-bg%2C%20%23f1f3f4)%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%221050%22%20y%3D%22422%22%20font-size%3D%2213%22%20fill%3D%22var(--u-widget-text%2C%20%234a555b)%22%20text-anchor%3D%22start%22%20font-family%3D%22sans-serif%22%3E2%20%EB%B0%B0%EC%88%98%EC%A7%80%3C%2Ftext%3E%3Cpath%20d%3D%22M%201010%20485%20H%201040%22%20fill%3D%22none%22%20stroke%3D%22var(--u-widget-border%2C%20%237d8890)%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Crect%20x%3D%2224%22%20y%3D%22570%22%20width%3D%221010%22%20height%3D%22190%22%20rx%3D%228%22%20fill%3D%22var(--u-widget-bg%2C%20%23f4f5f6)%22%20stroke%3D%22%23cdd3d6%22%2F%3E%0A%3Ctext%20x%3D%221256%22%20y%3D%22770%22%20font-size%3D%2211%22%20fill%3D%22%235b666c%22%20text-anchor%3D%22end%22%20font-family%3D%22sans-serif%22%3E%EA%B3%84%ED%86%B5%EB%8F%84%20%E2%80%94%20%EC%98%88%EC%8B%9C%20%EC%A0%95%EC%88%98%EC%9E%A5%2C%20%EC%8B%A4%EC%A0%9C%20%EC%8B%9C%EC%84%A4%EA%B3%BC%20%EB%8B%A4%EB%A6%84%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
-    "place": {
-      "intake-level": [
-        56,
-        320,
-        148,
-        70
-      ],
-      "pump-P-101": [
-        346,
-        152,
-        230,
-        64
-      ],
-      "pump-P-102": [
-        346,
-        282,
-        230,
-        64
-      ],
-      "pump-P-103": [
-        346,
-        412,
-        230,
-        64
-      ],
-      "clear-well": [
-        670,
-        290,
-        150,
-        120
-      ],
-      "transfer-flow": [
-        835,
-        380,
-        170,
-        70
-      ],
-      "reservoirA": [
-        1070,
-        190,
-        150,
-        120
-      ],
-      "reservoirB": [
-        1070,
-        440,
-        150,
-        120
-      ],
-      "flow-trend": [
-        40,
-        590,
-        600,
-        160
-      ],
-      "turbidity": [
-        680,
-        600,
-        170,
-        70
-      ],
-      "chlorine": [
-        860,
-        600,
-        170,
-        70
-      ]
+  elements: {
+    masthead: {
+      template: '<header><h1>정수장 송수 계통</h1><p><b>{{note}}</b></p><time>{{clock}}</time></header>',
+      style: `header{height:100%;display:flex;align-items:center;gap:28px;color:#eef7fa;font-family:${WORDS}}h1{margin:0;font-size:38px;font-weight:700;letter-spacing:-.02em}p{margin:0;flex:1;font-size:20px}p b{font-weight:600;padding:8px 16px;background:#ff5a4e;color:#1c0603;border-radius:4px}time{font:600 60px/1 ${FIGURES};}`,
+      props: { note: 'string', clock: 'string' },
     },
-    "shapes": {
-      "title": {
-        "text": "정수장 송수 계통",
-        "at": [
-          24,
-          20
-        ],
-        "size": 24,
-        "tone": "next"
-      },
-      "note": {
-        "text": "착수정 → 송수 펌프 → 정수지 → 배수지 · 정상은 회색, 이상만 색 · 예시 데이터",
-        "at": [
-          24,
-          54
-        ],
-        "size": 13,
-        "tone": "past"
-      }
-    }
+    tank: {
+      template: '<section><div class="body"><i style="height:calc(1% * {{pct}})"></i><p><b>{{level}}</b>{{unit}}</p></div><h2>{{name}}</h2></section>',
+      style: `section{height:100%;display:grid;grid-template-rows:1fr 40px;color:#eef7fa;font-family:${WORDS}}.body{position:relative;overflow:hidden;border:4px solid #cfe3ea;border-top:0;background:#0a222c}i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#3cc4ea,#1787b4);border-top:4px solid #b9efff;box-sizing:border-box}p{position:absolute;inset:auto 0 14px 18px;margin:0;font-size:24px;font-weight:600;text-shadow:0 1px 6px #06202b}b{font:600 76px/1 ${FIGURES};margin-right:6px}h2{margin:0;align-self:end;font-size:22px;font-weight:600;line-height:1.1}`,
+      props: { name: 'string', level: 'number', unit: 'string', pct: 'number' },
+    },
+    pump: {
+      template: '<article class="{{state}}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><g><path d="M50 50C38 38 42 18 56 14 62 28 60 40 50 50Z"/><path d="M50 50C66 45 82 58 79 72 64 70 54 62 50 50Z"/><path d="M50 50C46 66 28 72 18 62 26 49 38 45 50 50Z"/></g></svg><div><h2>{{key}}</h2><p>{{^bar}}{{word}}{{/bar}}{{#bar}}<b>{{bar | fixed:1}}</b> bar{{/bar}}</p></div></article>',
+      style: `article{height:100%;display:flex;align-items:center;gap:16px;color:#eef7fa;font-family:${WORDS}}svg{height:100%;flex:none}circle{fill:#0a222c;stroke:#cfe3ea;stroke-width:5}path{fill:#3cc4ea}.flowing g{transform-origin:50px 50px;animation:t 2.4s linear infinite}@keyframes t{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.flowing g{animation:none}}h2{margin:0;font-size:20px;font-weight:600;color:#a9c7d1}p{margin:2px 0 0;font-size:20px;white-space:nowrap}b{font:600 44px/1 ${FIGURES}}.fault circle{fill:#ff5a4e;stroke:#ff5a4e}.fault path{fill:#3a0803}.fault p{color:#ff8b82;font-size:26px;font-weight:700}`,
+      props: { key: 'string', state: 'string', word: 'string', bar: 'number' },
+    },
+    flow: {
+      template: '<section><h2>지금 송수 유량</h2><p><b>{{flow | grouped:0}}</b> m³/h</p></section>',
+      style: `section{height:100%;overflow:hidden;color:#eef7fa;font-family:${WORDS};display:grid;align-content:space-between}h2{margin:0;font-size:22px;font-weight:600;color:#93b4bf}p{margin:0;font-size:30px;font-weight:600;white-space:nowrap}b{font:600 150px/.94 ${FIGURES};color:#5dd6f7;letter-spacing:-.02em}`,
+      props: { flow: 'number' },
+    },
+    quality: {
+      template: '<dl><div><dt>탁도</dt><dd><b>{{turbidity | fixed:2}}</b> NTU</dd></div><div><dt>잔류염소</dt><dd><b>{{chlorine | fixed:2}}</b> mg/L</dd></div></dl>',
+      style: `dl{height:100%;margin:0;display:grid;grid-template-rows:1fr 1fr;color:#eef7fa;font-family:${WORDS}}div{border-top:2px solid #24424d;display:flex;justify-content:space-between;align-items:center}dt{font-size:22px;color:#93b4bf;font-weight:600}dd{margin:0;font-size:20px}b{font:600 60px/1 ${FIGURES}}`,
+      props: { turbidity: 'number', chlorine: 'number' },
+    },
   },
-  "board": {
-    "skin": {
-      "palette": {
-        "paper": "#f1f3f4",
-        "ink": "#4a555b",
-        "muted": "#959ca0",
-        "rule": "#7d8890"
-      }
-    }
-  }
+  data: {
+    now: { from: 'scada', path: '/scada/now', fields: { note: {}, clock: {} } },
+    pumps: {
+      from: 'scada',
+      path: '/scada/pumps',
+      list: '/value',
+      key: 'id',
+      time: 'updatedAt',
+      fresh: 60,
+      fields: { id: {}, state: { state: { running: 'flowing', fault: 'fault', '*': 'stopped' } }, pressure: { unit: 'bar', digits: 1 } },
+    },
+    levels: {
+      from: 'scada',
+      path: '/scada/levels',
+      time: 'updatedAt',
+      fresh: 60,
+      fields: { intake: { unit: 'm' }, intakePct: {}, clearWell: { unit: '%' }, reservoirA: { unit: '%' }, reservoirB: { unit: '%' } },
+    },
+    quality: {
+      from: 'scada',
+      path: '/scada/quality',
+      time: 'updatedAt',
+      fresh: 300,
+      fields: { flow: { state: ['stopped', 1, 'flowing'] }, turbidity: {}, chlorine: {} },
+    },
+    trend: {
+      from: 'scada',
+      path: '/scada/flow-trend',
+      list: '/value',
+      answerTime: '/updatedAt',
+      fields: { flow: { label: '송수 유량' }, t: { format: 'time' } },
+    },
+  },
+  parts: {
+    masthead: { as: 'element', element: 'masthead', of: 'now', bind: { note: 'note', clock: 'clock' } },
+    intake: { as: 'element', element: 'tank', of: 'levels', props: { name: '착수정', unit: 'm' }, bind: { level: 'intake', pct: 'intakePct' } },
+    pumps: { as: 'element', element: 'pump', each: 'pumps', bind: { key: 'id', state: 'state.status', word: 'state', bar: 'pressure' } },
+    clearWell: { as: 'element', element: 'tank', of: 'levels', props: { name: '정수지', unit: '%' }, bind: { level: 'clearWell', pct: 'clearWell' } },
+    reservoirA: { as: 'element', element: 'tank', of: 'levels', props: { name: '1배수지', unit: '%' }, bind: { level: 'reservoirA', pct: 'reservoirA' } },
+    reservoirB: { as: 'element', element: 'tank', of: 'levels', props: { name: '2배수지', unit: '%' }, bind: { level: 'reservoirB', pct: 'reservoirB' } },
+    flow: { as: 'element', element: 'flow', of: 'quality', bind: { flow: 'flow' } },
+    trend: {
+      as: 'chart.area',
+      frame: 'none',
+      of: 'trend',
+      title: '여섯 시간의 송수 유량 (m³/h)',
+      x: 't',
+      y: 'flow',
+      smooth: true,
+      valueAxisZero: false,
+      xFormat: 'time',
+      legend: false,
+      colors: ['#3cc4ea'],
+    },
+    quality: { as: 'element', element: 'quality', of: 'quality', bind: { turbidity: 'turbidity', chlorine: 'chlorine' } },
+  },
+  layout: {
+    kind: 'canvas',
+    size: [1600, 900],
+    background: GROUND,
+    place: {
+      masthead: [48, 32, 1504, 72],
+      intake: [48, 330, 210, 270],
+      pumps: { 'P-101': [440, 170, 218, 104], 'P-102': [440, 326, 218, 104], 'P-103': [440, 482, 218, 104] },
+      clearWell: [830, 290, 230, 310],
+      reservoirA: [1310, 128, 242, 176],
+      reservoirB: [1310, 400, 242, 200],
+      flow: [48, 676, 500, 192],
+      trend: [600, 676, 560, 200],
+      quality: [1220, 676, 332, 192],
+    },
+    // The stopped pump's pipe first: where the three share a pipe, the water of the other two is what is seen in it.
+    links: {
+      in3: { from: 'intake', to: 'pumps/P-103', of: 'pumps[P-103]', show: 'state', route: 'orthogonal', width: 9 },
+      out3: { from: 'pumps/P-103', to: 'clearWell', of: 'pumps[P-103]', show: 'state', route: 'orthogonal', width: 9 },
+      in1: { from: 'intake', to: 'pumps/P-101', of: 'pumps[P-101]', show: 'state', route: 'orthogonal', width: 9 },
+      in2: { from: 'intake', to: 'pumps/P-102', of: 'pumps[P-102]', show: 'state', route: 'orthogonal', width: 9 },
+      out1: { from: 'pumps/P-101', to: 'clearWell', of: 'pumps[P-101]', show: 'state', route: 'orthogonal', width: 9 },
+      out2: { from: 'pumps/P-102', to: 'clearWell', of: 'pumps[P-102]', show: 'state', route: 'orthogonal', width: 9 },
+      up1: { from: 'clearWell', to: 'reservoirA', of: 'quality', show: 'flow', route: 'orthogonal', width: 9 },
+      up2: { from: 'clearWell', to: 'reservoirB', of: 'quality', show: 'flow', route: 'orthogonal', width: 9 },
+    },
+  },
 };
 
 export const waterPumps: SamplePack = {
@@ -369,16 +156,17 @@ export const waterPumps: SamplePack = {
     "en": "Water & utilities"
   },
   kind: {
-    "ko": "계통도",
-    "en": "Process diagram"
+    "ko": "수리 종단면",
+    "en": "Hydraulic section"
   },
   domain: "energy",
   styles: [
-    "operations"
+    "control-room",
+    "drawing"
   ],
   summary: {
-    "ko": "착수정부터 송수 펌프 셋, 정수지, 두 배수지까지 계통도 위에 수위·펌프 상태·토출 압력·송수 유량을 그 자리에. 정상은 회색으로 두고 이상만 색으로 드러내는 SCADA 화면 원칙(ISA-101)을 따랐습니다. 예시 데이터입니다.",
-    "en": "Levels, pump states, discharge pressures and the transfer flow on their places in the process diagram, from the intake well through three transfer pumps and the clear well to two reservoirs. Normal stays grey and only the abnormal takes colour, as SCADA screens are drawn (ISA-101). Example data."
+    "ko": "정수장의 물이 언덕 위 배수지까지 올라가는 길을 땅의 단면 위에 — 착수정, 송수 펌프 셋, 정수지, 배수지 둘. 물이 가는 관에서만 점이 흐르고, 멈춘 펌프는 붉게 드러납니다. 아래에는 지금 송수 유량과 여섯 시간의 흐름, 수질. 예시 데이터입니다.",
+    "en": "The way a treatment works lifts its water to the reservoirs on the hill, drawn on a section of the ground — the intake well, three transfer pumps, the clear well and two reservoirs. Dots travel only where water does, and the pump that stopped stands out in red. Below, the transfer flow now, its last six hours and the water’s quality. Example data."
   },
   connectors: [
     {

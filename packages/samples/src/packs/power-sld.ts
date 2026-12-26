@@ -1,399 +1,89 @@
-// A plant's power distribution as a single-line diagram: the utility supply through the main breaker and the main
-// transformer to the low-voltage bus, and six feeders off the bus, each with its breaker and its load. Each feeder's
-// breaker state and power on its feeder; the incoming power, power factor and transformer load at the top; today's
-// demand against the contract below. Grey for what is normal; a tripped breaker is the one thing in colour. No
-// public source carries a plant's switchgear, so the values are example data written for the board.
+// A plant's power distribution, drawn as a single-line diagram whose bands are as wide as the power they carry: the supply
+// comes in as one band and splits over the bus into the feeders. One electric yellow is the power, on a ground nearly
+// black; a tripped breaker leaves a gap and the only red. No public source carries a plant's feeders: example data.
 
 import type { Board } from '@iyulab/u-board/domain';
+import { CONDENSED, FIGURES, WORDS, drawing } from '../drawing-kit.js';
 import type { SamplePack } from '../sample-pack.js';
 import { snapshot } from '../snapshots/power-sld.js';
 
+/** The supply's panel and the bus it feeds, one piece of yellow. */
+const BUS = drawing('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#15161a"/><path d="M0 0H520V48H560V680H520V900H0Z" fill="#ffd21f"/></svg>');
+
 const board: Board = {
-  "elements": {
-    "breaker": {
-      "template": "<div class=\"breaker {{state}}\" role=\"img\" aria-label=\"{{name}} 차단기 {{text}}\">\n  <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect class=\"box\" x=\"2\" y=\"2\" width=\"20\" height=\"20\"/><path class=\"cross\" d=\"M6 6 L18 18 M18 6 L6 18\"/></svg>\n  <span><b>{{name}}</b> {{text}}</span>\n</div>",
-      "style": ".breaker{display:flex;align-items:center;gap:8px;height:100%;font:12px var(--u-widget-font-family);color:var(--u-widget-text-secondary)}\nsvg{width:22px;height:22px;flex:none}\n.box{fill:var(--u-widget-surface);stroke:#5f6a70;stroke-width:2}\n.cross{display:none;stroke:var(--u-widget-negative);stroke-width:2.5}\nb{color:var(--u-widget-text);font-weight:600}\n.closed .box{fill:#4a555b}\n.unknown .box{stroke-dasharray:3 2}\n.tripped .box{stroke:var(--u-widget-negative)}\n.tripped .cross{display:inline}\n.tripped span{color:var(--u-widget-negative);font-weight:600}",
-      "props": {
-        "name": "string",
-        "state": "string",
-        "text": "string"
-      }
-    }
+  board: {
+    theme: 'dark',
+    accent: '#ffd21f',
+    skin: {
+      palette: { paper: '#15161a', ink: '#f7f5ec', muted: '#a5a498', rule: '#34353a', backdrop: '#15161a' },
+      font: WORDS,
+    },
+    fonts: [CONDENSED],
   },
-  "data": {
-    "incoming": {
-      "from": "ems",
-      "path": "/ems/incoming",
-      "time": "updatedAt",
-      "fresh": 60,
-      "fields": {
-        "kw": {
-          "label": "수전 전력",
-          "unit": "kW"
-        },
-        "pf": {
-          "label": "역률"
-        },
-        "transformerLoad": {
-          "unit": "%"
-        },
-        "peakKw": {
-          "label": "오늘 최대 수요",
-          "unit": "kW"
-        },
-        "peakOfContract": {
-          "label": "계약 전력 대비 최대",
-          "unit": "%"
-        }
-      }
-    },
-    "feeders": {
-      "from": "ems",
-      "path": "/ems/feeders",
-      "list": "/value",
-      "key": "id",
-      "time": "updatedAt",
-      "fresh": 60,
-      "fields": {
-        "breaker": {
-          "names": {
-            "closed": "closed",
-            "open": "open",
-            "tripped": "tripped",
-            "*": "unknown"
-          }
-        },
-        "breaker-2": {
-          "names": {
-            "closed": "투입",
-            "open": "개방",
-            "tripped": "트립",
-            "*": "알 수 없음"
-          },
-          "at": "/breaker"
-        },
-        "kw": {
-          "label": "전력",
-          "unit": "kW"
-        }
-      }
-    },
-    "demand": {
-      "from": "ems",
-      "path": "/ems/demand",
-      "list": "/value",
-      "fresh": 60,
-      "answerTime": "/updatedAt"
-    }
+  statuses: {
+    closed: { tone: 'accent', label: '투입' },
+    open: { tone: 'idle', label: '개방' },
+    tripped: { tone: 'alarm', label: '트립', emphasis: 'hatch' },
   },
-  "parts": {
-    "incoming": {
-      "as": "stat",
-      "of": "incoming",
-      "show": "kw"
+  elements: {
+    incoming: {
+      template: '<section><h1>수배전 단선결선도</h1><p class="now"><b>{{kw | grouped:0}}</b><span>kW<br>지금 받는 전력</span></p><dl><div><dt>역률</dt><dd>{{pf | fixed:2}}</dd></div><div><dt>변압기 부하율</dt><dd>{{load}}<small>%</small></dd></div><div><dt>오늘 최대 / 계약</dt><dd>{{peak | fixed:1}}<small>%</small></dd></div></dl></section>',
+      style: `section{height:100%;box-sizing:border-box;padding:40px 40px 36px;color:#15161a;font-family:${WORDS};display:grid;grid-template-rows:auto 1fr auto}h1{margin:0;font-size:30px;font-weight:700}.now{margin:0;align-self:center}.now b{display:block;font:600 208px/.8 ${FIGURES};letter-spacing:-.03em;margin:0 0 24px -6px}.now span{font-size:24px;font-weight:600;line-height:1.35}dl{margin:0}div{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid #15161a;padding:10px 0}dt{font-size:20px;font-weight:600}dd{margin:0;font:600 48px/1 ${FIGURES}}small{font-size:26px;margin-left:3px}`,
+      props: { kw: 'number', pf: 'number', load: 'number', peak: 'number' },
     },
-    "power-factor": {
-      "as": "stat",
-      "of": "incoming",
-      "show": "pf"
+    feeder: {
+      template: '<article class="{{state}}"><i class="in" style="height:calc(412px * {{kw}} / 1031)"></i><span class="brk"></span><i class="out" style="height:calc(412px * {{kw}} / 1031)"></i><div class="who"><h2>{{name}}</h2><p>{{key}} {{word}}</p></div><p class="kw"><b>{{kw}}</b> kW</p></article>',
+      style: `article{height:100%;display:grid;grid-template-columns:230px 44px 150px 1fr 190px;align-items:center;color:#f7f5ec;font-family:${WORDS}}i{display:block;background:#ffd21f;min-height:3px}.brk{justify-self:center;width:32px;height:32px;box-sizing:border-box;background:#f7f5ec;border:4px solid #f7f5ec}.who{padding-left:28px}h2{margin:0;font-size:26px;font-weight:700;white-space:nowrap}p{margin:2px 0 0;font-size:18px;color:#a5a498}.kw{margin:0;text-align:right;font-size:22px}b{font:600 72px/1 ${FIGURES};color:#f7f5ec}.open i,.tripped i{background:#54555b}.open .brk{background:none;border-color:#8b8a80}.open b{color:#77766e}.tripped .brk{background:#ff4b3e;border-color:#ff4b3e;transform:rotate(45deg)}.tripped .out{background:repeating-linear-gradient(90deg,#ff4b3e 0 12px,transparent 12px 22px)}.tripped h2,.tripped .who p,.tripped b{color:#ff6a5e}`,
+      props: { key: 'string', name: 'string', kw: 'number', state: 'string', word: 'string' },
     },
-    "transformer-load": {
-      "as": "gauge",
-      "of": "incoming",
-      "show": "transformerLoad",
-      "subtitle": "변압기 부하율",
-      "thresholds": [
-        {
-          "to": 80,
-          "color": "#6b7680"
-        },
-        {
-          "to": 90,
-          "color": "orange"
-        },
-        {
-          "to": 100,
-          "color": "red"
-        }
-      ],
-      "max": 100
-    },
-    "breaker-F1": {
-      "as": "element",
-      "element": "breaker",
-      "of": "feeders[F1]",
-      "props": {
-        "name": "F1"
-      },
-      "bind": {
-        "state": "breaker",
-        "text": "breaker-2"
-      }
-    },
-    "power-F1": {
-      "as": "stat",
-      "of": "feeders[F1]",
-      "show": "kw"
-    },
-    "breaker-F2": {
-      "as": "element",
-      "element": "breaker",
-      "of": "feeders[F2]",
-      "props": {
-        "name": "F2"
-      },
-      "bind": {
-        "state": "breaker",
-        "text": "breaker-2"
-      }
-    },
-    "power-F2": {
-      "as": "stat",
-      "of": "feeders[F2]",
-      "show": "kw"
-    },
-    "breaker-F3": {
-      "as": "element",
-      "element": "breaker",
-      "of": "feeders[F3]",
-      "props": {
-        "name": "F3"
-      },
-      "bind": {
-        "state": "breaker",
-        "text": "breaker-2"
-      }
-    },
-    "power-F3": {
-      "as": "stat",
-      "of": "feeders[F3]",
-      "show": "kw"
-    },
-    "breaker-F4": {
-      "as": "element",
-      "element": "breaker",
-      "of": "feeders[F4]",
-      "props": {
-        "name": "F4"
-      },
-      "bind": {
-        "state": "breaker",
-        "text": "breaker-2"
-      }
-    },
-    "power-F4": {
-      "as": "stat",
-      "of": "feeders[F4]",
-      "show": "kw"
-    },
-    "breaker-F5": {
-      "as": "element",
-      "element": "breaker",
-      "of": "feeders[F5]",
-      "props": {
-        "name": "F5"
-      },
-      "bind": {
-        "state": "breaker",
-        "text": "breaker-2"
-      }
-    },
-    "power-F5": {
-      "as": "stat",
-      "of": "feeders[F5]",
-      "show": "kw"
-    },
-    "breaker-F6": {
-      "as": "element",
-      "element": "breaker",
-      "of": "feeders[F6]",
-      "props": {
-        "name": "F6"
-      },
-      "bind": {
-        "state": "breaker",
-        "text": "breaker-2"
-      }
-    },
-    "power-F6": {
-      "as": "stat",
-      "of": "feeders[F6]",
-      "show": "kw"
-    },
-    "demand": {
-      "as": "chart.line",
-      "of": "demand",
-      "title": "수요 전력 (kW, 오늘)",
-      "x": "t",
-      "y": "kw",
-      "xFormat": "time",
-      "valueAxisZero": false,
-      "series": [
-        {
-          "label": "수요 전력",
-          "symbol": "none",
-          "color": "#4a555b"
-        }
-      ],
-      "referenceLines": [
-        {
-          "axis": "y",
-          "value": 1500,
-          "label": "계약 전력 1,500 kW",
-          "style": "dashed",
-          "color": "#5b666c"
-        }
-      ]
-    },
-    "peak": {
-      "as": "stat",
-      "of": "incoming",
-      "show": "peakKw"
-    },
-    "contract": {
-      "as": "stat",
-      "of": "incoming",
-      "show": "peakOfContract"
-    }
   },
-  "layout": {
-    "kind": "canvas",
-    "size": [
-      1280,
-      780
-    ],
-    "background": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221280%22%20height%3D%22780%22%20viewBox%3D%220%200%201280%20780%22%3E%0A%3Crect%20width%3D%221280%22%20height%3D%22780%22%20fill%3D%22%23e6e9eb%22%2F%3E%0A%3Ctext%20x%3D%22640%22%20y%3D%2288%22%20font-size%3D%2213%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%ED%95%9C%EC%A0%84%20%EC%88%98%EC%A0%84%2022.9%20kV%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20640%2096%20V%20128%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%0A%3Crect%20x%3D%22629%22%20y%3D%22129%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22%23f1f3f4%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22658%22%20y%3D%22145%22%20font-size%3D%2211%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22start%22%20font-family%3D%22sans-serif%22%3E52M%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20640%20152%20V%20186%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20cx%3D%22640%22%20cy%3D%22206%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%0A%3Ccircle%20cx%3D%22640%22%20cy%3D%22238%22%20r%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%0A%3Ctext%20x%3D%22606%22%20y%3D%22226%22%20font-size%3D%2212%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22end%22%20font-family%3D%22sans-serif%22%3ETR-1%20%201%2C600%20kVA%3C%2Ftext%3E%0A%3Ctext%20x%3D%22606%22%20y%3D%22242%22%20font-size%3D%2211%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22end%22%20font-family%3D%22sans-serif%22%3E22.9%20kV%20%2F%20380%20V%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20640%20260%20V%20300%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%0A%3Crect%20x%3D%22629%22%20y%3D%22301%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22%23f1f3f4%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22658%22%20y%3D%22317%22%20font-size%3D%2211%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22start%22%20font-family%3D%22sans-serif%22%3EACB-M%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20640%20324%20V%20360%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M%20120%20360%20H%201100%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%227%22%2F%3E%0A%3Ctext%20x%3D%221108%22%20y%3D%22365%22%20font-size%3D%2212%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22start%22%20font-family%3D%22sans-serif%22%3E380%20V%20%EB%AA%A8%EC%84%A0%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20160%20360%20V%20498%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M%20160%20576%20V%20600%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M%20152%20596%20L%20160%20610%20L%20168%20596%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%22626%22%20font-size%3D%2213%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%EC%83%9D%EC%82%B0%EB%8F%99%20A%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20340%20360%20V%20498%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M%20340%20576%20V%20600%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M%20332%20596%20L%20340%20610%20L%20348%20596%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22340%22%20y%3D%22626%22%20font-size%3D%2213%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%EC%83%9D%EC%82%B0%EB%8F%99%20B%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20520%20360%20V%20498%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M%20520%20576%20V%20600%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M%20512%20596%20L%20520%20610%20L%20528%20596%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22520%22%20y%3D%22626%22%20font-size%3D%2213%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%EA%B3%B5%EC%A1%B0%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20700%20360%20V%20498%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M%20700%20576%20V%20600%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M%20692%20596%20L%20700%20610%20L%20708%20596%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22700%22%20y%3D%22626%22%20font-size%3D%2213%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%EC%BB%B4%ED%94%84%EB%A0%88%EC%84%9C%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%20880%20360%20V%20498%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M%20880%20576%20V%20600%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M%20872%20596%20L%20880%20610%20L%20888%20596%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%22880%22%20y%3D%22626%22%20font-size%3D%2213%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%EC%A1%B0%EB%AA%85%C2%B7%EC%82%AC%EB%AC%B4%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M%201060%20360%20V%20498%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M%201060%20576%20V%20600%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%223%22%2F%3E%0A%3Cpath%20d%3D%22M%201052%20596%20L%201060%20610%20L%201068%20596%22%20fill%3D%22none%22%20stroke%3D%22%235f6a70%22%20stroke-width%3D%222%22%2F%3E%3Ctext%20x%3D%221060%22%20y%3D%22626%22%20font-size%3D%2213%22%20fill%3D%22%234a555b%22%20text-anchor%3D%22middle%22%20font-family%3D%22sans-serif%22%3E%EB%83%89%EA%B0%81%ED%83%91%3C%2Ftext%3E%0A%3Ctext%20x%3D%221256%22%20y%3D%22770%22%20font-size%3D%2211%22%20fill%3D%22%235b666c%22%20text-anchor%3D%22end%22%20font-family%3D%22sans-serif%22%3E%EB%8B%A8%EC%84%A0%EA%B2%B0%EC%84%A0%EB%8F%84%20%E2%80%94%20%EC%98%88%EC%8B%9C%20%EC%88%98%EB%B0%B0%EC%A0%84%EB%B0%98%2C%20%EC%8B%A4%EC%A0%9C%20%EC%84%A4%EB%B9%84%EC%99%80%20%EB%8B%A4%EB%A6%84%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
-    "place": {
-      "incoming": [
-        690,
-        96,
-        170,
-        66
-      ],
-      "power-factor": [
-        420,
-        96,
-        170,
-        66
-      ],
-      "transformer-load": [
-        690,
-        176,
-        170,
-        120
-      ],
-      "breaker-F1": [
-        148,
-        391,
-        150,
-        26
-      ],
-      "power-F1": [
-        80,
-        506,
-        160,
-        64
-      ],
-      "breaker-F2": [
-        328,
-        391,
-        150,
-        26
-      ],
-      "power-F2": [
-        260,
-        506,
-        160,
-        64
-      ],
-      "breaker-F3": [
-        508,
-        391,
-        150,
-        26
-      ],
-      "power-F3": [
-        440,
-        506,
-        160,
-        64
-      ],
-      "breaker-F4": [
-        688,
-        391,
-        150,
-        26
-      ],
-      "power-F4": [
-        620,
-        506,
-        160,
-        64
-      ],
-      "breaker-F5": [
-        868,
-        391,
-        150,
-        26
-      ],
-      "power-F5": [
-        800,
-        506,
-        160,
-        64
-      ],
-      "breaker-F6": [
-        1048,
-        391,
-        150,
-        26
-      ],
-      "power-F6": [
-        980,
-        506,
-        160,
-        64
-      ],
-      "demand": [
-        40,
-        644,
-        720,
-        126
-      ],
-      "peak": [
-        800,
-        646,
-        170,
-        66
-      ],
-      "contract": [
-        990,
-        646,
-        170,
-        66
-      ]
+  data: {
+    incoming: { from: 'ems', path: '/ems/incoming', time: 'updatedAt', fresh: 60, fields: { kw: {}, pf: {}, transformerLoad: {}, peakOfContract: {} } },
+    feeders: {
+      from: 'ems',
+      path: '/ems/feeders',
+      list: '/value',
+      key: 'id',
+      time: 'updatedAt',
+      fresh: 60,
+      fields: { id: {}, breaker: { state: { closed: 'closed', open: 'open', tripped: 'tripped', '*': 'open' } }, kw: { unit: 'kW' }, name: {} },
     },
-    "shapes": {
-      "title": {
-        "text": "수배전 단선결선도",
-        "at": [
-          24,
-          20
-        ],
-        "size": 24,
-        "tone": "next"
+    demand: { from: 'ems', path: '/ems/demand', list: '/value', answerTime: '/updatedAt', fields: { kw: { label: '수요 전력' }, t: { format: 'time' } } },
+  },
+  parts: {
+    incoming: { as: 'element', element: 'incoming', of: 'incoming', bind: { kw: 'kw', pf: 'pf', load: 'transformerLoad', peak: 'peakOfContract' } },
+    feeders: { as: 'element', element: 'feeder', each: 'feeders', bind: { key: 'id', name: 'name', kw: 'kw', state: 'breaker.status', word: 'breaker' } },
+    demand: {
+      as: 'chart.area',
+      frame: 'none',
+      of: 'demand',
+      title: '오늘의 수요 전력 (kW) — 계약 1,500',
+      x: 't',
+      y: 'kw',
+      xFormat: 'time',
+      legend: false,
+      valueAxisZero: false,
+      colors: ['#ffd21f'],
+      referenceLines: [{ axis: 'y', value: 1500, label: '계약 전력', color: '#a5a498' }],
+    },
+  },
+  layout: {
+    kind: 'canvas',
+    size: [1600, 900],
+    background: BUS,
+    place: {
+      incoming: [0, 0, 520, 900],
+      feeders: {
+        F1: [560, 48, 992, 170],
+        F2: [560, 234, 992, 132],
+        F3: [560, 382, 992, 78],
+        F4: [560, 468, 992, 78],
+        F5: [560, 546, 992, 78],
+        F6: [560, 624, 992, 78],
       },
-      "note": {
-        "text": "수전 → 주차단기 → 주변압기 → 저압 모선 → 피더 6 · 차단기 트립만 색 · 예시 데이터",
-        "at": [
-          24,
-          54
-        ],
-        "size": 13,
-        "tone": "past"
-      }
-    }
-  }
+      demand: [560, 716, 992, 164],
+    },
+  },
 };
 
 export const powerSld: SamplePack = {
@@ -407,16 +97,17 @@ export const powerSld: SamplePack = {
     "en": "Energy & power"
   },
   kind: {
-    "ko": "단선결선도",
-    "en": "Single-line diagram"
+    "ko": "폭이 전력인 단선도",
+    "en": "Single-line diagram, width as power"
   },
   domain: "energy",
   styles: [
+    "control-room",
     "drawing"
   ],
   summary: {
-    "ko": "수전부터 주변압기, 저압 모선, 피더 여섯까지 단선결선도 위에 차단기 상태와 피더 전력을, 위에는 수전 전력·역률·변압기 부하율을, 아래에는 오늘의 수요 전력과 계약 전력 대비 최대 수요를. 트립한 차단기만 색으로 드러납니다. 예시 데이터입니다.",
-    "en": "Each feeder’s breaker state and power on the single-line diagram from the utility supply through the main transformer and the low-voltage bus to six feeders, the incoming power, power factor and transformer load above, and today’s demand and its peak against the contract below. Only the tripped breaker takes colour. Example data."
+    "ko": "수전에서 피더 여섯까지 전력이 갈라지는 단선도 — 띠의 폭이 그 피더로 가는 전력이라 어디로 얼마나 가는지가 한눈에 보이고, 트립한 피더는 띠가 끊겨 붉게 남습니다. 위에는 수전 전력과 역률 · 변압기 부하율, 아래에는 오늘의 수요. 예시 데이터입니다.",
+    "en": "A single-line diagram in which the width of a band is the power it carries, from the supply to six feeders — where it goes and how much is seen at once, and the feeder whose breaker tripped is left as a broken red line. The incoming power, power factor and transformer load beside it, and today’s demand below. Example data."
   },
   connectors: [
     {

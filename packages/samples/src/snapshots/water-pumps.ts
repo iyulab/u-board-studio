@@ -7,6 +7,7 @@ export const snapshot: SampleSnapshot = {
   "capturedAt": "2026-10-15T05:30:00.000Z",
   "responses": {
     "scada": {
+      "/scada/now": { "note": "P-103 고장 정지 13:40 — 펌프 두 대로 송수 중", "clock": "14:30" },
       "/scada/pumps": {
         "value": [
           { "id": "P-101", "state": "running", "pressure": 4.3, "updatedAt": "2026-10-15T05:29:50Z" },
@@ -15,7 +16,7 @@ export const snapshot: SampleSnapshot = {
         ]
       },
       "/scada/levels": {
-        "intake": 3.4,
+        "intake": 3.4, "intakePct": 68,
         "clearWell": 72,
         "reservoirA": 64,
         "reservoirB": 41,

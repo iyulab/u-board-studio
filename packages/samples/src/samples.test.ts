@@ -10,9 +10,9 @@ const touches = (a: Node, b: Node) =>
   a.x < b.x + (b.width ?? 0) && b.x < a.x + (a.width ?? 0) && a.y < b.y + (b.height ?? 0) && b.y < a.y + (a.height ?? 0);
 const within = (a: Node, b: Node) =>
   a.x >= b.x && a.y >= b.y && a.x + (a.width ?? 0) <= b.x + (b.width ?? 0) && a.y + (a.height ?? 0) <= b.y + (b.height ?? 0);
-// A pack whose elements are drawing surfaces laid over one another on purpose (each gate's line and label is drawn over the stands'
-// plan, and its box is the size of the plan it is drawn on) is named here — one board, with the reason, not a rule for every board.
-const LAYERED_ELEMENTS = new Set(['stadium-gates']);
+// A pack whose drawings nest without covering each other though their boxes do (hexagons packed as in a honeycomb) is named here —
+// one board, with the reason, not a rule for every board.
+const LAYERED_ELEMENTS = new Set(['seoul-districts-air']);
 
 // Two parts must not cover each other. A decoration (`shape.*`, drawn under the parts by design) is not a part, and a part
 // that sits wholly inside another — a card on its panel, an item on its region — is layering the board asked for.

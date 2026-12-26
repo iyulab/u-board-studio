@@ -55,10 +55,10 @@ const aspect = extent ? `aspect-ratio: ${extent.width} / ${extent.height}; --rat
     width: 100%;
     height: auto;
   }
-  /* The viewer's toolbar and credit line sit inside the box with the board: as tall as the board is at this width, plus those two. */
+  /* The viewer's credit line sits inside the box with the board: as tall as the board is at this width, plus that line. */
   .sample-board.live {
     aspect-ratio: auto !important;
-    height: min(80vh, 760px, calc(100cqi / var(--ratio, 1.6) + 76px));
+    height: min(80vh, 760px, calc(100cqi / var(--ratio, 1.6) + 28px));
   }
   figcaption {
     display: flex;

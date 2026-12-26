@@ -9,84 +9,84 @@ export const snapshot: SampleSnapshot = {
       "/plant/equipment": {
         "value": [
           {
-            "id": "PR-01",
+            "id": "PR-01", "name": "프레스 1호",
             "line": "L1",
             "state": "running",
             "openWorkOrders": 0,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "PR-02",
+            "id": "PR-02", "name": "프레스 2호",
             "line": "L1",
             "state": "down",
             "openWorkOrders": 2,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "CN-01",
+            "id": "CN-01", "name": "CNC 1호",
             "line": "L1",
             "state": "running",
             "openWorkOrders": 0,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "CN-02",
+            "id": "CN-02", "name": "CNC 2호",
             "line": "L1",
             "state": "maintenance",
             "openWorkOrders": 1,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "WR-01",
+            "id": "WR-01", "name": "용접 로봇 1",
             "line": "L2",
             "state": "running",
             "openWorkOrders": 0,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "WR-02",
+            "id": "WR-02", "name": "용접 로봇 2",
             "line": "L2",
             "state": "running",
             "openWorkOrders": 0,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "AS-01",
+            "id": "AS-01", "name": "조립대",
             "line": "L2",
             "state": "idle",
             "openWorkOrders": 0,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "SC-01",
+            "id": "SC-01", "name": "체결기",
             "line": "L2",
             "state": "running",
             "openWorkOrders": 0,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "VI-01",
+            "id": "VI-01", "name": "비전 검사기",
             "line": "L3",
             "state": "running",
             "openWorkOrders": 0,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "LT-01",
+            "id": "LT-01", "name": "누설 시험기",
             "line": "L3",
             "state": "idle",
             "openWorkOrders": 1,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "PK-01",
+            "id": "PK-01", "name": "포장기",
             "line": "L3",
             "state": "running",
             "openWorkOrders": 0,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "PL-01",
+            "id": "PL-01", "name": "팔레타이저",
             "line": "L3",
             "state": "running",
             "openWorkOrders": 0,
@@ -97,19 +97,19 @@ export const snapshot: SampleSnapshot = {
       "/plant/lines": {
         "value": [
           {
-            "id": "L1",
+            "id": "L1", "name": "가공",
             "oee": 71.3,
             "output": 812,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "L2",
+            "id": "L2", "name": "조립",
             "oee": 86.0,
             "output": 1405,
             "updatedAt": "2026-10-15T05:29:52Z"
           },
           {
-            "id": "L3",
+            "id": "L3", "name": "검사 · 포장",
             "oee": 79.4,
             "output": 1320,
             "updatedAt": "2026-10-15T05:29:52Z"

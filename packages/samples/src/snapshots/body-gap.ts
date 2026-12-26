@@ -11,7 +11,7 @@ export const snapshot: SampleSnapshot = {
       "/body/latest": {
         "bodyNo": "KMH-24-118372",
         "measuredAt": "2026-10-20T01:24:00Z",
-        "pointsOut": 1,
+        "pointsOut": 1, "worstPct": 124,
         "points": [
           {
             "id": "P1",

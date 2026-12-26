@@ -320,7 +320,7 @@ const board: Board = {
   "layout": {
     "kind": "canvas",
     "size": [
-      1560,
+      1594,
       880
     ],
     "place": {

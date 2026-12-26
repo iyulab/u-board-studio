@@ -188,15 +188,15 @@ const jsonLd = [
     width: 100%;
     height: auto;
   }
-  /* The viewer's toolbar and its credit line sit inside the box with the board, so give them room: as tall as the
-     board is at the page's width (its drawing's proportions, or its parts'), plus those two, and never past the screen. */
+  /* The viewer's credit line sits inside the box with the board, so give it room: as tall as the
+     board is at the page's width (its drawing's proportions, or its parts'), plus that line, and never past the screen. */
   .sample-board.live {
     aspect-ratio: auto !important;
-    height: min(80vh, 760px, calc(100cqi / var(--ratio, 1.6) + 76px));
+    height: min(80vh, 760px, calc(100cqi / var(--ratio, 1.6) + 28px));
   }
   /* A portrait board (a kiosk, a printed page) is as wide as the height it gets allows. */
   .sample-board--portrait {
-    max-width: calc((min(80vh, 760px) - 76px) * var(--ratio) + 2px);
+    max-width: calc((min(80vh, 760px) - 28px) * var(--ratio) + 2px);
     margin-inline: auto;
   }
   .sample-board--grid:not(.live) {

@@ -26,7 +26,7 @@ export function thumbnailOf(id: string): (Thumb & { path: string }) | undefined 
   return thumb && { path: `/gallery/thumbs/${id}.webp`, width: thumb.width, height: thumb.height };
 }
 
-// A board drawn over a background keeps its drawing's proportions; one with no drawing, those of its parts (with the
+// A board that says its size keeps it; one drawn over a background, its drawing's proportions; one with neither, those of its parts (with the
 // viewer's margin around them); a grid has none, and is as tall as its items.
 const partsExtent = (document: CanvasView) => {
   const nodes = sizedNodes(document);
@@ -39,7 +39,7 @@ const partsExtent = (document: CanvasView) => {
 export function boardExtent(pack: SamplePack): { width: number; height: number } | undefined {
   // A canvas names the items it places, so its picture needs no list read to be measured.
   const picture = toViewDocument(pack.board, { keysOf: () => [], rowsOf: () => [] });
-  return picture.kind === 'canvas' ? (picture.background.image ?? partsExtent(picture)) : undefined;
+  return picture.kind === 'canvas' ? (picture.size ?? picture.background.image ?? partsExtent(picture)) : undefined;
 }
 
 /** A search result shows about this many characters of a description. */

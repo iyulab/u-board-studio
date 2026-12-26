@@ -1,267 +1,71 @@
-// Fine dust in five central districts of Seoul, from the city's hourly air measurements: each district's
-// reading where the district lies, coloured by Korea's air quality index bands, and the five side by side.
-// The sample key the source publishes reads five rows — these five.
+// Fine dust in five districts of central Seoul, from the city's real-time air readings: each district is a column of air
+// that fills with its PM10, coloured by the index's own four grades, against the two lines where the grades change. The
+// city publishes a key anyone may try the source with, for five rows — which is why there are five.
 
 import type { Board } from '@iyulab/u-board/domain';
+import { CONDENSED, FIGURES, WORDS } from '../drawing-kit.js';
 import type { SamplePack } from '../sample-pack.js';
 import { snapshot } from '../snapshots/seoul-air.js';
 
 const board: Board = {
-  "data": {
-    "5": {
-      "from": "seoul-air",
-      "path": "/json/RealtimeCityAir/1/5/",
-      "list": "/RealtimeCityAir/row",
-      "key": "MSRSTN_NM",
-      "time": "MSRMT_DT",
-      "zone": "Asia/Seoul",
-      "fresh": 7200,
-      "fields": {
-        "PM": {
-          "label": "은평구",
-          "state": [
-            "info",
-            31,
-            "ok",
-            81,
-            "warn",
-            151,
-            "alarm"
-          ]
-        },
-        "PM-2": {
-          "label": "서대문구",
-          "at": "/PM",
-          "state": [
-            "info",
-            31,
-            "ok",
-            81,
-            "warn",
-            151,
-            "alarm"
-          ]
-        },
-        "PM-3": {
-          "label": "종로구",
-          "at": "/PM",
-          "state": [
-            "info",
-            31,
-            "ok",
-            81,
-            "warn",
-            151,
-            "alarm"
-          ]
-        },
-        "PM-4": {
-          "label": "중구",
-          "at": "/PM",
-          "state": [
-            "info",
-            31,
-            "ok",
-            81,
-            "warn",
-            151,
-            "alarm"
-          ]
-        },
-        "PM-5": {
-          "label": "용산구",
-          "at": "/PM",
-          "state": [
-            "info",
-            31,
-            "ok",
-            81,
-            "warn",
-            151,
-            "alarm"
-          ]
-        },
-        "OZON": {
-          "label": "오존(중구)",
-          "unit": "ppm"
-        },
-        "CAI_GRD": {
-          "label": "대기지수(중구)",
-          "state": {
-            "좋음": "info",
-            "보통": "ok",
-            "나쁨": "warn",
-            "매우나쁨": "alarm",
-            "*": "idle"
-          }
-        }
-      },
-      "answerTime": "/RealtimeCityAir/row/0/MSRMT_DT"
-    }
+  board: {
+    theme: 'light',
+    accent: '#12395b',
+    skin: { palette: { paper: '#eaf3f8', ink: '#12395b', muted: '#5c7a90', rule: '#bfd3df', backdrop: '#eaf3f8' }, font: WORDS },
+    fonts: [CONDENSED],
   },
-  "parts": {
-    "district-은평구": {
-      "as": "stat-list",
-      "of": "5[은평구]",
-      "show": [
-        "PM"
-      ]
-    },
-    "district-서대문구": {
-      "as": "stat-list",
-      "of": "5[서대문구]",
-      "show": [
-        "PM-2"
-      ]
-    },
-    "district-종로구": {
-      "as": "stat-list",
-      "of": "5[종로구]",
-      "show": [
-        "PM-3"
-      ]
-    },
-    "district-중구": {
-      "as": "stat-list",
-      "of": "5[중구]",
-      "show": [
-        "PM-4"
-      ]
-    },
-    "district-용산구": {
-      "as": "stat-list",
-      "of": "5[용산구]",
-      "show": [
-        "PM-5"
-      ]
-    },
-    "districts-chart": {
-      "as": "chart.bar",
-      "of": "5",
-      "title": "미세먼지·초미세먼지(㎍/㎥)",
-      "x": "MSRSTN_NM",
-      "y": [
-        "PM",
-        "FPM"
-      ],
-      "series": [
-        {
-          "label": "미세먼지(PM10)"
-        },
-        {
-          "label": "초미세먼지(PM2.5)"
-        }
-      ]
-    },
-    "ozone": {
-      "as": "stat",
-      "of": "5[중구]",
-      "show": "OZON"
-    },
-    "index-grade": {
-      "as": "stat-list",
-      "of": "5[중구]",
-      "show": [
-        "CAI_GRD"
-      ]
-    }
+  statuses: {
+    good: { tone: 'info', label: '좋음' },
+    moderate: { tone: 'ok', label: '보통' },
+    bad: { tone: 'warn', label: '나쁨' },
+    'very-bad': { tone: 'alarm', label: '매우 나쁨' },
   },
-  "layout": {
-    "kind": "canvas",
-    "size": [
-      1000,
-      640
-    ],
-    "background": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221000%22%20height%3D%22640%22%20viewBox%3D%220%200%201000%20640%22%3E%0A%3Crect%20width%3D%221000%22%20height%3D%22640%22%20fill%3D%22%23f6f8f7%22%2F%3E%0A%3Crect%20x%3D%22624%22%20y%3D%2260%22%20width%3D%22360%22%20height%3D%22560%22%20rx%3D%228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Cpolygon%20points%3D%2270%2C90%20250%2C62%20300%2C190%20210%2C270%2080%2C240%22%20fill%3D%22%23eef2f0%22%20stroke%3D%22%23b8c4c0%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpolygon%20points%3D%2280%2C240%20210%2C270%20300%2C190%20340%2C310%20270%2C392%20130%2C372%22%20fill%3D%22%23eef2f0%22%20stroke%3D%22%23b8c4c0%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpolygon%20points%3D%22300%2C190%20250%2C62%20470%2C96%20572%2C206%20480%2C288%20340%2C310%22%20fill%3D%22%23eef2f0%22%20stroke%3D%22%23b8c4c0%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpolygon%20points%3D%22340%2C310%20480%2C288%20572%2C206%20590%2C312%20530%2C392%20370%2C402%20270%2C392%22%20fill%3D%22%23eef2f0%22%20stroke%3D%22%23b8c4c0%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpolygon%20points%3D%22270%2C392%20370%2C402%20530%2C392%20560%2C512%20410%2C580%20280%2C512%22%20fill%3D%22%23eef2f0%22%20stroke%3D%22%23b8c4c0%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M%20250%20560%20C%20330%20600%2C%20470%20610%2C%20600%20560%22%20fill%3D%22none%22%20stroke%3D%22%239ccbe8%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Ctext%20x%3D%22560%22%20y%3D%22600%22%20font-size%3D%2212%22%20fill%3D%22%232f7fa8%22%20font-family%3D%22sans-serif%22%3E%ED%95%9C%EA%B0%95%3C%2Ftext%3E%0A%3Ctext%20x%3D%2220%22%20y%3D%22624%22%20font-size%3D%2211%22%20fill%3D%22%235b6b70%22%20font-family%3D%22sans-serif%22%3E%EC%95%BD%EB%8F%84%20%E2%80%94%20%EA%B5%AC%20%EA%B2%BD%EA%B3%84%EB%8A%94%20%EC%8B%A4%EC%A0%9C%EC%99%80%20%EB%8B%A4%EB%A6%84%20%C2%B7%20%EC%9C%84%EA%B0%80%20%EB%B6%81%EC%AA%BD%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
-    "place": {
-      "district-은평구": [
-        100,
-        137,
-        150,
-        56
-      ],
-      "district-서대문구": [
-        140,
-        284,
-        150,
-        56
-      ],
-      "district-종로구": [
-        345,
-        162,
-        150,
-        56
-      ],
-      "district-중구": [
-        355,
-        317,
-        150,
-        56
-      ],
-      "district-용산구": [
-        340,
-        452,
-        150,
-        56
-      ],
-      "districts-chart": [
-        640,
-        96,
-        340,
-        280
-      ],
-      "ozone": [
-        640,
-        396,
-        160,
-        80
-      ],
-      "index-grade": [
-        820,
-        404,
-        160,
-        60
-      ]
+  elements: {
+    worst: {
+      template: '<section><h1>서울 도심의<br>미세먼지</h1><div><h2>다섯 구 가운데 가장 높은 PM10</h2><p><b>{{max}}</b><span>µg/m³</span></p></div><dl><div><dt>초미세먼지 평균</dt><dd>{{fine | fixed:0}}</dd></div><div><dt>오존 평균</dt><dd>{{ozone | fixed:3}}<small>ppm</small></dd></div></dl></section>',
+      style: `section{height:100%;display:flex;flex-direction:column;justify-content:space-between;color:#12395b;font-family:${WORDS}}h1{margin:0;font-size:46px;line-height:1.2;font-weight:700;letter-spacing:-.03em}h2{margin:0 0 22px;font-size:21px;font-weight:600;color:#5c7a90}p{margin:0;display:flex;align-items:flex-end;gap:12px}b{font:600 260px/.76 ${FIGURES};letter-spacing:-.03em;margin-left:-8px}span{font-size:24px;font-weight:600}dl{margin:0}dl div{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid #12395b;padding:12px 0}dt{font-size:21px;font-weight:600}dd{margin:0;font:600 48px/1 ${FIGURES}}small{font-size:24px;margin-left:6px}`,
+      props: { max: 'number', fine: 'number', ozone: 'number' },
     },
-    "shapes": {
-      "title": {
-        "text": "서울 도심 5개 구 — 미세먼지",
-        "at": [
-          20,
-          18
-        ],
-        "size": 24,
-        "tone": "next"
+    column: {
+      template: '<article class="{{grade}}"><i style="height:min(100%,calc(1% * {{pm}}))"></i><em class="l30">30</em><em class="l80">80</em><div style="bottom:min(74%,calc(1% * {{pm}}))"><b>{{pm}}</b></div><h2>{{name}}<span>{{word}}</span></h2></article>',
+      style: `article{position:relative;height:100%;overflow:hidden;background:linear-gradient(#f9fcfe,#dcebf4);color:#12395b;font-family:${WORDS}}i{position:absolute;left:0;right:0;bottom:0;background:var(--c)}.good{--c:#4aa3df}.moderate{--c:#58b884}.bad{--c:#f0a03c}.very-bad{--c:#dd4b39}em{position:absolute;left:0;right:0;border-top:2px dashed rgba(18,57,91,.42);font:600 20px/1 ${FIGURES};padding:6px 0 0 14px;color:rgba(18,57,91,.75);text-align:right;padding-right:12px;box-sizing:border-box}.l30{bottom:calc(30% - 26px)}.l80{bottom:calc(80% - 26px)}div{position:absolute;left:18px;padding-bottom:14px}b{font:600 128px/.86 ${FIGURES};letter-spacing:-.02em}h2{position:absolute;left:18px;right:14px;bottom:18px;margin:0;font-size:28px;font-weight:700;color:#0b2338;line-height:1.25}h2 span{display:block;font-size:20px;font-weight:600}`,
+      props: { name: 'string', pm: 'number', grade: 'string', word: 'string' },
+    },
+  },
+  data: {
+    districts: {
+      from: 'seoul-air',
+      path: '/json/RealtimeCityAir/1/5/',
+      list: '/RealtimeCityAir/row',
+      key: 'MSRSTN_NM',
+      time: 'MSRMT_DT',
+      zone: 'Asia/Seoul',
+      fresh: 7200,
+      answerTime: '/RealtimeCityAir/row/0/MSRMT_DT',
+      fields: {
+        MSRSTN_NM: {},
+        PM: { unit: 'µg/m³' },
+        grade: { at: '/PM', state: ['good', 31, 'moderate', 81, 'bad', 151, 'very-bad'], names: ['좋음', 31, '보통', 81, '나쁨', 151, '매우 나쁨'] },
+        max: { derive: { op: 'max', field: 'PM' } },
+        fine: { derive: { op: 'avg', field: 'FPM' } },
+        ozone: { derive: { op: 'avg', field: 'OZON' } },
+        FPM: {},
+        OZON: {},
       },
-      "note": {
-        "text": "구마다 PM10(㎍/㎥) · 색은 통합대기환경지수 단계",
-        "at": [
-          20,
-          50
-        ],
-        "size": 13,
-        "tone": "past"
-      },
-      "panel-title": {
-        "text": "다섯 구 나란히",
-        "at": [
-          640,
-          72
-        ],
-        "size": 15,
-        "tone": "next"
-      },
-      "bands": {
-        "text": "좋음 0–30 · 보통 31–80 · 나쁨 81–150 · 매우나쁨 151~",
-        "at": [
-          640,
-          500
-        ],
-        "size": 12,
-        "tone": "past"
-      }
-    }
-  }
+    },
+  },
+  parts: {
+    worst: { as: 'element', element: 'worst', of: 'districts', bind: { max: 'max', fine: 'fine', ozone: 'ozone' } },
+    column: { as: 'element', element: 'column', each: 'districts', bind: { name: 'MSRSTN_NM', pm: 'PM', grade: 'grade.status', word: 'grade' } },
+  },
+  layout: {
+    kind: 'canvas',
+    size: [1600, 900],
+    place: {
+      worst: [48, 48, 400, 804],
+      column: { 은평구: [500, 0, 216, 900], 서대문구: [721, 0, 216, 900], 종로구: [942, 0, 216, 900], 중구: [1163, 0, 216, 900], 용산구: [1384, 0, 216, 900] },
+    },
+  },
 };
 
 export const seoulAir: SamplePack = {
@@ -275,16 +79,16 @@ export const seoulAir: SamplePack = {
     "en": "Environment & air"
   },
   kind: {
-    "ko": "구 약도",
-    "en": "District map"
+    "ko": "공기 기둥 다섯",
+    "en": "Five columns of air"
   },
   domain: "environment",
   styles: [
-    "operations"
+    "minimal"
   ],
   summary: {
-    "ko": "도심 5개 구의 PM10을 구가 놓인 자리에, 통합대기환경지수 단계 색으로. 오른쪽은 다섯 구를 나란히.",
-    "en": "Each district’s PM10 where the district lies, in the colours of Korea’s air quality index — and the five side by side."
+    "ko": "도심 다섯 구의 공기를 기둥 다섯으로 — 미세먼지(PM10)만큼 차오르고, 색은 통합대기환경지수 단계입니다. 점선은 «좋음»과 «보통»이 끝나는 30과 80. 왼쪽은 다섯 구 가운데 가장 높은 값.",
+    "en": "The air of five central districts as five columns — each filled as high as its fine dust (PM10), in the colour of its grade in Korea’s air quality index. The dashed lines are 30 and 80, where “good” and “moderate” end. On the left, the highest of the five."
   },
   connectors: [
     {

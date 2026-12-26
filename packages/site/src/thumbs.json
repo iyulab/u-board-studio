@@ -6,42 +6,27 @@
   },
   "apiary-stitch": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "a4b0cfff6355e306"
-  },
-  "apron-control": {
-    "width": 800,
-    "height": 525,
-    "hash": "eb522022555e4412"
   },
   "aquarium-labels": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "98cef968f95bd2a6"
-  },
-  "assembly-wip": {
-    "width": 800,
-    "height": 508,
-    "hash": "ad582f7f4e07101e"
-  },
-  "bakery-day": {
-    "width": 800,
-    "height": 525,
-    "hash": "64ba1fc078c7b60a"
   },
   "bakery-sketch": {
     "width": 800,
-    "height": 486,
+    "height": 452,
     "hash": "51dba6326056da8f"
   },
   "bank-branch": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "53b1d48d851e84ad"
   },
   "bike-share": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "940679d47f7fa7f9"
   },
   "blood-journey": {
@@ -51,173 +36,128 @@
   },
   "body-gap": {
     "width": 800,
-    "height": 525,
-    "hash": "fae42e8dd89e5986"
-  },
-  "bookshop-riso": {
-    "width": 800,
-    "height": 525,
-    "hash": "0560c17eb6f1c8e3"
+    "height": 452,
+    "hash": "7654a464b022e418"
   },
   "bowling-googie": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "5e5996780a03bd00"
   },
   "brewery-scada": {
     "width": 800,
-    "height": 486,
+    "height": 452,
     "hash": "e8c8939c44c93bbb"
-  },
-  "bridge-inspection": {
-    "width": 800,
-    "height": 605,
-    "hash": "cb76052f38b9d89e"
-  },
-  "building-floor": {
-    "width": 800,
-    "height": 525,
-    "hash": "1890efa840aae286"
   },
   "bus-terminal": {
     "width": 800,
-    "height": 223,
+    "height": 189,
     "hash": "a73d60d183e418d9"
   },
   "callcenter-cork": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "4575751cdd2073d3"
   },
   "campsite-papercut": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "14bcdb225e69032d"
   },
   "charging-pcb": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "3634f44a95ca7ce3"
   },
-  "city-budget": {
-    "width": 800,
-    "height": 525,
-    "hash": "b8d579cfff779536"
-  },
   "clinic-kiosk": {
-    "width": 386,
+    "width": 414,
     "height": 733,
     "hash": "1c6a436b53075f79"
   },
   "clinic-vaccines": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "2735a0c025d30c41"
   },
   "coldchain-vapor": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "0d2eca4b82a8681a"
-  },
-  "commerce-live": {
-    "width": 800,
-    "height": 1026,
-    "hash": "39b87ea65191b99d"
-  },
-  "conference-agenda": {
-    "width": 800,
-    "height": 844,
-    "hash": "857172af30314e41"
   },
   "count-hall": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "7842b49ec470ff36"
   },
   "dam-steampunk": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "72884eada2f47995"
   },
   "daycare-bricks": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "5e03bed421d7683b"
   },
   "delivery-boardgame": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "dd0e419282180bd6"
-  },
-  "deploy-calendar": {
-    "width": 800,
-    "height": 676,
-    "hash": "28dba5d45c22224d"
   },
   "drone-routes": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "7f89952e7d405781"
   },
   "elevator-tui": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "3d13f6b6ffd86fd7"
-  },
-  "exam-analysis": {
-    "width": 800,
-    "height": 915,
-    "hash": "2c22f8c3c65d72c5"
   },
   "factory-floor": {
     "width": 800,
-    "height": 525,
-    "hash": "090a46de61d8f944"
+    "height": 452,
+    "hash": "16ebb5dbd7226271"
   },
   "farmers-market": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "749f0b47d2e165c0"
   },
   "festival-ops": {
     "width": 800,
-    "height": 486,
+    "height": 452,
     "hash": "ab3d23f6372878c4"
   },
   "fire-dispatch": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "c228800a4051732b"
   },
   "ground-station": {
     "width": 800,
-    "height": 486,
+    "height": 452,
     "hash": "f3c46aefa35d8706"
   },
   "gwanghwamun": {
     "width": 800,
-    "height": 979,
-    "hash": "98ee25ddf01253b5"
+    "height": 452,
+    "hash": "987866b207d6ad0c"
   },
   "harbor-auction": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "1eaf65c3d1ca2a1d"
   },
   "harbor-radar": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "cac07a5868f3a998"
   },
   "heating-nixie": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "a42e931709f2b499"
-  },
-  "herb-cabinet": {
-    "width": 800,
-    "height": 521,
-    "hash": "edbef02b42172004"
   },
   "home-eink": {
     "width": 800,
@@ -226,288 +166,208 @@
   },
   "hotel-glass": {
     "width": 800,
-    "height": 516,
+    "height": 482,
     "hash": "d97d0787f224581e"
   },
   "island-ferry": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "0e6cc987b9f663a5"
   },
   "it-topology": {
     "width": 800,
-    "height": 508,
-    "hash": "67f6abd635c6dfc5"
+    "height": 452,
+    "hash": "e0baf2e75b48ac06"
   },
   "kiln-porcelain": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "aa7dc4d5ffc4a8f1"
   },
   "kitchen-tickets": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "3a283c56b4183ea5"
   },
   "korea-weather-grid": {
     "width": 800,
-    "height": 525,
-    "hash": "6c835b4dec894f3c"
-  },
-  "lab-logger": {
-    "width": 800,
-    "height": 525,
-    "hash": "24a76a62726266c7"
+    "height": 452,
+    "hash": "057fea5128f4808c"
   },
   "laundromat-desktop": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "b5e5b912999a68f1"
   },
   "library-report": {
-    "width": 484,
+    "width": 518,
     "height": 733,
     "hash": "24cae3bd90450c97"
   },
-  "library-signage": {
-    "width": 800,
-    "height": 525,
-    "hash": "3245b06c6da100ed"
-  },
   "lighthouse-stamps": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "3906a7e466ccd629"
-  },
-  "line-flow": {
-    "width": 800,
-    "height": 381,
-    "hash": "06392accf11c840b"
   },
   "line-oee": {
     "width": 800,
-    "height": 651,
-    "hash": "7e64bde606f4a05e"
-  },
-  "line-spc": {
-    "width": 800,
-    "height": 524,
-    "hash": "74646a19182b7c24"
+    "height": 452,
+    "hash": "9bc238abc3fd5a7c"
   },
   "lost-found-dossier": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "740bcd7d9659908d"
   },
   "makerspace-shadowboard": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "6bf7bb2ea44285e4"
   },
   "mall-wayfinding": {
-    "width": 386,
+    "width": 414,
     "height": 733,
     "hash": "61913ef454509c8e"
   },
   "marathon-day": {
     "width": 800,
-    "height": 523,
-    "hash": "257da487f2308e00"
-  },
-  "metro-diagram": {
-    "width": 800,
-    "height": 525,
-    "hash": "64ab2854cc4e6644"
-  },
-  "microgrid": {
-    "width": 800,
-    "height": 482,
-    "hash": "0bcabbcbc62ad083"
+    "height": 452,
+    "hash": "cbb9912d523af9c7"
   },
   "museum-najeon": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "c21e0a5a40ae3b42"
   },
   "night-market-neon": {
     "width": 800,
-    "height": 486,
+    "height": 452,
     "hash": "a29942c156759e37"
   },
   "observatory-glass": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "19bf077e48727434"
   },
   "offshore-wind-chart": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "dd14fbc66e8b494e"
   },
   "orchard-quilt": {
     "width": 800,
-    "height": 486,
+    "height": 452,
     "hash": "6a34f725fd27be74"
   },
   "palace-visit": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "8137b571e82ebd1f"
   },
   "parcel-hub": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "2448c10139bd0214"
   },
   "park-guide": {
     "width": 800,
-    "height": 474,
-    "hash": "1e3417d0310e01e9"
+    "height": 452,
+    "hash": "b288492073291c27"
   },
   "park-trails": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "92a821ef95b35561"
   },
   "parking-signs": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "3479a27d35c78d01"
   },
   "pc-cafe": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "55418e71ab8833f5"
   },
   "pool-mosaic": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "0348cfe89a3dc8d7"
-  },
-  "port-terminal": {
-    "width": 800,
-    "height": 720,
-    "hash": "e2f7619a41bbc15a"
   },
   "power-sld": {
     "width": 800,
-    "height": 524,
-    "hash": "8c80924729281254"
+    "height": 452,
+    "hash": "7f3132c02403960a"
   },
   "produce-market": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "f9bac231cc3eba64"
-  },
-  "pump-station": {
-    "width": 800,
-    "height": 499,
-    "hash": "24814295d63b7dfb"
   },
   "quake-helicorder": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "4dbf951b9356ea17"
   },
   "race-pitwall": {
     "width": 800,
-    "height": 486,
+    "height": 452,
     "hash": "9b9176c8305120f9"
-  },
-  "rail-network": {
-    "width": 800,
-    "height": 525,
-    "hash": "75404be5b2da51ed"
   },
   "recycling-polaroid": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "6c70062378b505c9"
   },
   "sales-bi": {
     "width": 800,
-    "height": 525,
-    "hash": "84d9eb49bc646a41"
+    "height": 452,
+    "hash": "c452a0ea9bfba05a"
   },
   "school-chalkboard": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "8ca4184b8824b553"
-  },
-  "school-timetable": {
-    "width": 800,
-    "height": 525,
-    "hash": "0860327458169d82"
   },
   "seoul-air": {
     "width": 800,
-    "height": 525,
-    "hash": "c914dd768bb41b5c"
+    "height": 452,
+    "hash": "80ce104b697fd9f8"
   },
   "seoul-districts-air": {
     "width": 800,
-    "height": 498,
-    "hash": "5ed95749a076138c"
+    "height": 452,
+    "hash": "5dfa8a71c70748f4"
   },
   "seoul-subway": {
     "width": 800,
-    "height": 525,
-    "hash": "776cc59a69effaef"
+    "height": 452,
+    "hash": "76a6e08a0152d003"
   },
   "server-room": {
     "width": 800,
-    "height": 525,
-    "hash": "a5a6110cec647321"
-  },
-  "shelter-split": {
-    "width": 800,
-    "height": 645,
-    "hash": "342d8fb92ae98bfe"
-  },
-  "site-lanes": {
-    "width": 800,
-    "height": 525,
-    "hash": "b9cf60e048b6caf7"
+    "height": 452,
+    "hash": "abba87d66f09f711"
   },
   "site-noise-score": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "63e0ee5008a4566f"
-  },
-  "site-zones": {
-    "width": 800,
-    "height": 424,
-    "hash": "1c234d7f9b9d4691"
   },
   "ski-resort": {
     "width": 800,
-    "height": 516,
+    "height": 482,
     "hash": "1c074cef799afaa5"
   },
   "smart-farm": {
     "width": 800,
-    "height": 461,
+    "height": 426,
     "hash": "cea438f2e01fb702"
   },
   "solar-kiosk": {
     "width": 800,
-    "height": 742,
-    "hash": "d19f803416958201"
-  },
-  "stadium-gates": {
-    "width": 800,
-    "height": 525,
-    "hash": "519bf9a8d43be614"
-  },
-  "status-console": {
-    "width": 800,
-    "height": 525,
-    "hash": "e05aa6dc1e9b9948"
-  },
-  "status-page": {
-    "width": 800,
-    "height": 599,
-    "hash": "98065bdf70aa6a6e"
+    "height": 452,
+    "hash": "f8ee8636cfe2b73b"
   },
   "telecom-noc": {
     "width": 800,
@@ -516,72 +376,62 @@
   },
   "theatre-boxoffice": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "ccbd4858cf108ecf"
   },
   "theme-park": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "3e0e513afd849bec"
   },
   "tunnel-tbm": {
     "width": 800,
-    "height": 486,
+    "height": 452,
     "hash": "0f131a7a9036b10b"
-  },
-  "utility-regions": {
-    "width": 800,
-    "height": 525,
-    "hash": "9e20a1c1d3b61a76"
   },
   "vet-comic": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "6d2073bac69e5306"
   },
   "wafer-maps": {
     "width": 800,
-    "height": 494,
-    "hash": "5e6c7e7b7ed051fa"
+    "height": 444,
+    "hash": "6eae54d30af47340"
   },
   "ward-beds": {
     "width": 800,
-    "height": 486,
+    "height": 452,
     "hash": "fd05942ed532e31f"
-  },
-  "ward-shifts": {
-    "width": 800,
-    "height": 273,
-    "hash": "6bcfb3f5804dd9ac"
   },
   "warehouse-racks": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "607ed6dca9463a68"
   },
   "water-pumps": {
     "width": 800,
-    "height": 524,
-    "hash": "391ff46d775f207a"
+    "height": 452,
+    "hash": "f3d26922a9ad0998"
   },
   "wildfire-topo": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "17b76e0259248806"
   },
   "wildlife-chaekgado": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "17e658df6c0987d5"
   },
   "winery-engraving": {
     "width": 800,
-    "height": 525,
+    "height": 502,
     "hash": "bed81420cf066d05"
   },
   "world-supply": {
     "width": 800,
-    "height": 486,
+    "height": 452,
     "hash": "989ffc2023c912eb"
   }
 }

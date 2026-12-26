@@ -1,653 +1,108 @@
-// A server room drawn from above: two rows of racks facing a cold aisle, the cooling units on the walls. Each rack
-// shows the temperature of the air it draws in — quiet while it is within the recommended range for IT equipment
-// (ASHRAE: up to 27 °C), amber above it, red past the allowable 32 °C — and the power it uses against its budget; each
-// cooling unit its state and the temperature it supplies. The room's PUE, its IT load and how it has run beside it.
-// No public source carries a room's racks, so the values are example data written for the board.
+// A server room as a thermal camera sees it from above: each rack takes its colour from its inlet temperature on one
+// continuous scale, violet through red to yellow, so a hot spot is a place and not a number to look for. The figures
+// are white on it; the failed cooling unit is the only outlined thing. Example data: no public source carries a room.
 
 import type { Board } from '@iyulab/u-board/domain';
+import { CONDENSED, FIGURES, WORDS } from '../drawing-kit.js';
 import type { SamplePack } from '../sample-pack.js';
 import { snapshot } from '../snapshots/server-room.js';
 
+const rack = (row: string, y: number): Record<string, [number, number, number, number]> =>
+  Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`${row}0${i + 1}`, [48 + i * 128, y, 124, 230]]));
+
 const board: Board = {
-  "elements": {
-    "rack": {
-      "template": "<div class=\"rack {{band}}\" style=\"--kw: {{kw}}; --budget: {{budget}}\" role=\"img\" aria-label=\"{{name}} 흡기 {{inlet}}°C, {{kw}} kW\">\n  <b>{{name}}</b>\n  <span class=\"inlet\">{{inlet | fixed:1}}<small>°C</small></span>\n  <span class=\"kw\">{{kw | fixed:1}} kW</span>\n  <span class=\"bar\"><span></span></span>\n</div>",
-      "style": ".rack{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;gap:2px;padding:7px 6px 8px;\nborder:1px solid var(--u-widget-border);border-top:5px solid var(--c);border-radius:4px;background:var(--u-widget-surface);\nfont-family:var(--u-widget-font-family);color:var(--u-widget-text);--c:var(--u-widget-text-secondary)}\nb{font-size:12px;font-weight:600;color:var(--u-widget-text-secondary)}\n.inlet{align-self:center;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}\n.inlet small{font-size:11px;font-weight:500;color:var(--u-widget-text-secondary)}\n.kw{font-size:11px;color:var(--u-widget-text-secondary);font-variant-numeric:tabular-nums}\n.bar{width:100%;height:5px;border-radius:3px;background:var(--u-widget-border);overflow:hidden}\n.bar span{display:block;height:100%;width:min(100%, calc(var(--kw) * 100% / var(--budget)));background:var(--u-widget-text-secondary)}\n.warm{--c:var(--u-widget-warning)}\n.hot{--c:var(--u-widget-negative);border-color:var(--c);border-width:2px 2px 2px;border-top-width:5px}\n.warm .inlet,.hot .inlet{color:var(--c)}",
-      "props": {
-        "name": "string",
-        "inlet": "number",
-        "band": "string",
-        "kw": "number",
-        "budget": "number"
-      }
-    }
+  board: {
+    theme: 'dark',
+    accent: '#ff8a2a',
+    skin: {
+      palette: { paper: '#0b0616', ink: '#fbf6ff', muted: '#a99bc4', rule: '#2c2145', backdrop: '#0b0616' },
+      font: WORDS,
+    },
+    fonts: [CONDENSED],
   },
-  "data": {
-    "racks": {
-      "from": "dcim",
-      "path": "/room/racks",
-      "list": "/value",
-      "key": "id",
-      "time": "updatedAt",
-      "fresh": 300,
-      "fields": {
-        "inletC": {},
-        "inletC-2": {
-          "names": [
-            "ok",
-            27,
-            "warm",
-            32,
-            "hot"
-          ],
-          "at": "/inletC"
-        },
-        "kw": {},
-        "budgetKw": {}
-      }
-    },
-    "cooling": {
-      "from": "dcim",
-      "path": "/room/cooling",
-      "list": "/value",
-      "key": "id",
-      "time": "updatedAt",
-      "fresh": 300,
-      "fields": {
-        "state": {
-          "label": "CRAC-1",
-          "names": {
-            "cooling": "냉각",
-            "standby": "대기",
-            "fault": "고장",
-            "*": "알 수 없음"
-          },
-          "state": {
-            "cooling": "ok",
-            "standby": "idle",
-            "fault": "alarm",
-            "*": "idle"
-          }
-        },
-        "supplyC": {
-          "label": "공급(°C)"
-        },
-        "state-2": {
-          "label": "CRAC-2",
-          "names": {
-            "cooling": "냉각",
-            "standby": "대기",
-            "fault": "고장",
-            "*": "알 수 없음"
-          },
-          "at": "/state",
-          "state": {
-            "cooling": "ok",
-            "standby": "idle",
-            "fault": "alarm",
-            "*": "idle"
-          }
-        },
-        "state-3": {
-          "label": "CRAC-3",
-          "names": {
-            "cooling": "냉각",
-            "standby": "대기",
-            "fault": "고장",
-            "*": "알 수 없음"
-          },
-          "at": "/state",
-          "state": {
-            "cooling": "ok",
-            "standby": "idle",
-            "fault": "alarm",
-            "*": "idle"
-          }
-        },
-        "state-4": {
-          "label": "CRAC-4",
-          "names": {
-            "cooling": "냉각",
-            "standby": "대기",
-            "fault": "고장",
-            "*": "알 수 없음"
-          },
-          "at": "/state",
-          "state": {
-            "cooling": "ok",
-            "standby": "idle",
-            "fault": "alarm",
-            "*": "idle"
-          }
-        }
-      }
-    },
-    "summary": {
-      "from": "dcim",
-      "path": "/room/summary",
-      "time": "updatedAt",
-      "fresh": 300,
-      "fields": {
-        "pue": {},
-        "itKw": {
-          "label": "IT 부하",
-          "unit": "kW"
-        },
-        "facilityKw": {
-          "label": "전체 전력",
-          "unit": "kW"
-        },
-        "racksOverRecommended": {
-          "label": "권장 범위(27 °C)를 넘은 랙",
-          "unit": "대"
-        }
-      }
-    },
-    "inlet-history": {
-      "from": "dcim",
-      "path": "/room/inlet-history",
-      "list": "/value",
-      "fresh": 300,
-      "answerTime": "/updatedAt"
-    }
+  statuses: {
+    cooling: { tone: 'info', label: '냉각 중' },
+    fault: { tone: 'alarm', label: '고장', emphasis: 'invert' },
   },
-  "parts": {
-    "rack-A01": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[A01]",
-      "props": {
-        "name": "A01"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
+  elements: {
+    hot: {
+      template: '<section><h1>서버실 열 지도</h1><p><b>{{temp | fixed:1}}</b><span>°C</span></p><h2>가장 더운 랙 {{rack}} — {{note}}</h2></section>',
+      style: `section{height:100%;display:flex;flex-direction:column;justify-content:space-between;color:#fbf6ff;font-family:${WORDS}}h1{margin:0;font-size:30px;font-weight:700}p{margin:0;display:flex;align-items:flex-start}b{font:600 216px/.8 ${FIGURES};letter-spacing:-.03em;color:#ffd23c}span{font:600 60px/1 ${FIGURES};color:#ffd23c;margin-left:8px}h2{margin:0;font-size:22px;line-height:1.4;font-weight:600}`,
+      props: { temp: 'number', rack: 'string', note: 'string' },
     },
-    "rack-A02": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[A02]",
-      "props": {
-        "name": "A02"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
+    rack: {
+      template: '<article style="--h:calc(({{t}} - 22) * 8.3%)"><h2>{{key}}</h2><p><b>{{t | fixed:1}}</b></p><small>{{kw | fixed:1}} kW</small></article>',
+      style: `article{height:100%;box-sizing:border-box;padding:16px 14px;display:grid;grid-template-rows:auto 1fr auto;color:#fff;font-family:${WORDS};--a:color-mix(in oklab,#d3205f var(--h),#2b1467);--b:color-mix(in oklab,#ffd23c calc((var(--h) - 38%) * 1.7),var(--a));background:linear-gradient(180deg,var(--b),color-mix(in oklab,var(--b) 72%,#0b0616))}h2{margin:0;font-size:19px;font-weight:600}p{margin:0;align-self:center}b{font:600 60px/1 ${FIGURES};letter-spacing:-.02em;white-space:nowrap;margin-left:-3px;text-shadow:0 1px 8px rgba(11,6,22,.45)}small{font-size:18px;font-weight:600}`,
+      props: { key: 'string', t: 'number', kw: 'number' },
     },
-    "rack-A03": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[A03]",
-      "props": {
-        "name": "A03"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
+    crac: {
+      template: '<article class="{{state}}"><h2>{{key}}</h2><span>{{word}}</span><b>{{c | fixed:1}} °C</b></article>',
+      style: `article{height:100%;box-sizing:border-box;padding:0 20px;display:flex;align-items:center;gap:14px;background:#171030;color:#cfc4e6;font-family:${WORDS};font-size:20px}h2{margin:0;font-size:20px;font-weight:700}span{flex:1}b{font:600 34px/1 ${FIGURES}}.fault{background:#fff;color:#a30d3a}`,
+      props: { key: 'string', state: 'string', word: 'string', c: 'number' },
     },
-    "rack-A04": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[A04]",
-      "props": {
-        "name": "A04"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
+    totals: {
+      template: '<dl><div><dt>PUE</dt><dd>{{pue | fixed:2}}</dd></div><div><dt>IT 부하</dt><dd>{{it | fixed:1}}<small>kW</small></dd></div><div><dt>27 °C를 넘은 랙</dt><dd>{{over}}<small>대</small></dd></div></dl>',
+      style: `dl{height:100%;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;color:#fbf6ff;font-family:${WORDS}}div{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #2c2145}dt{font-size:21px;font-weight:600;color:#a99bc4}dd{margin:0;font:600 58px/1 ${FIGURES}}small{font-size:26px;margin-left:6px}`,
+      props: { pue: 'number', it: 'number', over: 'number' },
     },
-    "rack-A05": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[A05]",
-      "props": {
-        "name": "A05"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
+    scale: {
+      template: '<div><span>22</span><i></i><span>34 °C</span></div>',
+      style: `div{height:100%;display:flex;align-items:center;gap:12px;color:#a99bc4;font:600 22px/1 ${FIGURES}}i{flex:1;height:10px;background:linear-gradient(90deg,#2b1467,#8a1a63 38%,#e9713c 72%,#ffd23c)}`,
     },
-    "rack-A06": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[A06]",
-      "props": {
-        "name": "A06"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "rack-A07": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[A07]",
-      "props": {
-        "name": "A07"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "rack-A08": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[A08]",
-      "props": {
-        "name": "A08"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "rack-B01": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[B01]",
-      "props": {
-        "name": "B01"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "rack-B02": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[B02]",
-      "props": {
-        "name": "B02"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "rack-B03": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[B03]",
-      "props": {
-        "name": "B03"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "rack-B04": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[B04]",
-      "props": {
-        "name": "B04"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "rack-B05": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[B05]",
-      "props": {
-        "name": "B05"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "rack-B06": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[B06]",
-      "props": {
-        "name": "B06"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "rack-B07": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[B07]",
-      "props": {
-        "name": "B07"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "rack-B08": {
-      "as": "element",
-      "element": "rack",
-      "of": "racks[B08]",
-      "props": {
-        "name": "B08"
-      },
-      "bind": {
-        "inlet": "inletC",
-        "band": "inletC-2",
-        "kw": "kw",
-        "budget": "budgetKw"
-      }
-    },
-    "crac-CRAC-1": {
-      "as": "stat-list",
-      "of": "cooling[CRAC-1]",
-      "show": [
-        "state",
-        "supplyC"
-      ]
-    },
-    "crac-CRAC-2": {
-      "as": "stat-list",
-      "of": "cooling[CRAC-2]",
-      "show": [
-        "state-2",
-        "supplyC"
-      ]
-    },
-    "crac-CRAC-3": {
-      "as": "stat-list",
-      "of": "cooling[CRAC-3]",
-      "show": [
-        "state-3",
-        "supplyC"
-      ]
-    },
-    "crac-CRAC-4": {
-      "as": "stat-list",
-      "of": "cooling[CRAC-4]",
-      "show": [
-        "state-4",
-        "supplyC"
-      ]
-    },
-    "pue": {
-      "as": "gauge",
-      "of": "summary",
-      "show": "pue",
-      "min": 1,
-      "max": 2.5,
-      "subtitle": "PUE (지금)",
-      "thresholds": [
-        {
-          "to": 1.6,
-          "color": "green"
-        },
-        {
-          "to": 2,
-          "color": "yellow"
-        },
-        {
-          "to": 2.5,
-          "color": "red"
-        }
-      ]
-    },
-    "it-load": {
-      "as": "stat",
-      "of": "summary",
-      "show": "itKw"
-    },
-    "facility-load": {
-      "as": "stat",
-      "of": "summary",
-      "show": "facilityKw"
-    },
-    "over-range": {
-      "as": "stat",
-      "of": "summary",
-      "show": "racksOverRecommended"
-    },
-    "inlet-trend": {
-      "as": "chart.line",
-      "of": "inlet-history",
-      "title": "가장 더운 랙 흡기 온도(°C)",
-      "x": "time",
-      "y": "maxInletC",
-      "xFormat": "time",
-      "series": [
-        {
-          "label": "최고 흡기"
-        }
-      ]
-    }
   },
-  "layout": {
-    "kind": "canvas",
-    "size": [
-      1280,
-      800
-    ],
-    "background": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221280%22%20height%3D%22800%22%20viewBox%3D%220%200%201280%20800%22%3E%0A%3Crect%20width%3D%221280%22%20height%3D%22800%22%20fill%3D%22%23f4f6f7%22%2F%3E%0A%3Crect%20x%3D%2240%22%20y%3D%2288%22%20width%3D%22900%22%20height%3D%22672%22%20fill%3D%22%23fbfcfc%22%2F%3E%0A%3Cg%20stroke%3D%22%23e6ebed%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M%2040%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%2084%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20128%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20172%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20216%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20260%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20304%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20348%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20392%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20436%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20480%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20524%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20568%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20612%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20656%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20700%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20744%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20788%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20832%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20876%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%20920%2088%20V%20760%22%2F%3E%3Cpath%20d%3D%22M%2040%2088%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20132%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20176%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20220%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20264%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20308%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20352%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20396%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20440%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20484%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20528%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20572%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20616%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20660%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20704%20H%20940%22%2F%3E%3Cpath%20d%3D%22M%2040%20748%20H%20940%22%2F%3E%3C%2Fg%3E%0A%3Crect%20x%3D%22204%22%20y%3D%22184%22%20width%3D%22720%22%20height%3D%2228%22%20fill%3D%22%23f6e7dc%22%2F%3E%0A%3Ctext%20x%3D%22190%22%20y%3D%22202%22%20font-size%3D%2212%22%20fill%3D%22%235b6b70%22%20text-anchor%3D%22end%22%20font-family%3D%22sans-serif%22%3E%EC%97%B4%EB%B3%B5%EB%8F%84%3C%2Ftext%3E%0A%3Crect%20x%3D%22204%22%20y%3D%22340%22%20width%3D%22720%22%20height%3D%22112%22%20fill%3D%22%23e2eef6%22%2F%3E%0A%3Ctext%20x%3D%22190%22%20y%3D%22400%22%20font-size%3D%2212%22%20fill%3D%22%235b6b70%22%20text-anchor%3D%22end%22%20font-family%3D%22sans-serif%22%3E%EB%83%89%EB%B3%B5%EB%8F%84%3C%2Ftext%3E%0A%3Crect%20x%3D%22204%22%20y%3D%22580%22%20width%3D%22720%22%20height%3D%2228%22%20fill%3D%22%23f6e7dc%22%2F%3E%0A%3Ctext%20x%3D%22190%22%20y%3D%22598%22%20font-size%3D%2212%22%20fill%3D%22%235b6b70%22%20text-anchor%3D%22end%22%20font-family%3D%22sans-serif%22%3E%EC%97%B4%EB%B3%B5%EB%8F%84%3C%2Ftext%3E%0A%3Crect%20x%3D%22226%22%20y%3D%22378%22%20width%3D%2260%22%20height%3D%2244%22%20fill%3D%22none%22%20stroke%3D%22%238fb3c9%22%20stroke-dasharray%3D%223%203%22%2F%3E%0A%3Crect%20x%3D%22314%22%20y%3D%22378%22%20width%3D%2260%22%20height%3D%2244%22%20fill%3D%22none%22%20stroke%3D%22%238fb3c9%22%20stroke-dasharray%3D%223%203%22%2F%3E%0A%3Crect%20x%3D%22402%22%20y%3D%22378%22%20width%3D%2260%22%20height%3D%2244%22%20fill%3D%22none%22%20stroke%3D%22%238fb3c9%22%20stroke-dasharray%3D%223%203%22%2F%3E%0A%3Crect%20x%3D%22490%22%20y%3D%22378%22%20width%3D%2260%22%20height%3D%2244%22%20fill%3D%22none%22%20stroke%3D%22%238fb3c9%22%20stroke-dasharray%3D%223%203%22%2F%3E%0A%3Crect%20x%3D%22578%22%20y%3D%22378%22%20width%3D%2260%22%20height%3D%2244%22%20fill%3D%22none%22%20stroke%3D%22%238fb3c9%22%20stroke-dasharray%3D%223%203%22%2F%3E%0A%3Crect%20x%3D%22666%22%20y%3D%22378%22%20width%3D%2260%22%20height%3D%2244%22%20fill%3D%22none%22%20stroke%3D%22%238fb3c9%22%20stroke-dasharray%3D%223%203%22%2F%3E%0A%3Crect%20x%3D%22754%22%20y%3D%22378%22%20width%3D%2260%22%20height%3D%2244%22%20fill%3D%22none%22%20stroke%3D%22%238fb3c9%22%20stroke-dasharray%3D%223%203%22%2F%3E%0A%3Crect%20x%3D%22842%22%20y%3D%22378%22%20width%3D%2260%22%20height%3D%2244%22%20fill%3D%22none%22%20stroke%3D%22%238fb3c9%22%20stroke-dasharray%3D%223%203%22%2F%3E%0A%3Crect%20x%3D%22213%22%20y%3D%22213%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22301%22%20y%3D%22213%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22389%22%20y%3D%22213%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22477%22%20y%3D%22213%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22565%22%20y%3D%22213%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22653%22%20y%3D%22213%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22741%22%20y%3D%22213%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22829%22%20y%3D%22213%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22213%22%20y%3D%22453%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22301%22%20y%3D%22453%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22389%22%20y%3D%22453%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22477%22%20y%3D%22453%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22565%22%20y%3D%22453%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22653%22%20y%3D%22453%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22741%22%20y%3D%22453%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22829%22%20y%3D%22453%22%20width%3D%2286%22%20height%3D%22126%22%20rx%3D%223%22%20fill%3D%22%23dfe5e8%22%2F%3E%0A%3Crect%20x%3D%22254%22%20y%3D%22102%22%20width%3D%22232%22%20height%3D%2276%22%20rx%3D%226%22%20fill%3D%22%23e3e9ec%22%20stroke%3D%22%23c3ced4%22%2F%3E%0A%3Crect%20x%3D%22594%22%20y%3D%22102%22%20width%3D%22232%22%20height%3D%2276%22%20rx%3D%226%22%20fill%3D%22%23e3e9ec%22%20stroke%3D%22%23c3ced4%22%2F%3E%0A%3Crect%20x%3D%22594%22%20y%3D%22610%22%20width%3D%22232%22%20height%3D%2276%22%20rx%3D%226%22%20fill%3D%22%23e3e9ec%22%20stroke%3D%22%23c3ced4%22%2F%3E%0A%3Crect%20x%3D%22254%22%20y%3D%22610%22%20width%3D%22232%22%20height%3D%2276%22%20rx%3D%226%22%20fill%3D%22%23e3e9ec%22%20stroke%3D%22%23c3ced4%22%2F%3E%0A%3Crect%20x%3D%2240%22%20y%3D%2288%22%20width%3D%22900%22%20height%3D%22672%22%20fill%3D%22none%22%20stroke%3D%22%237f939e%22%20stroke-width%3D%224%22%2F%3E%0A%3Crect%20x%3D%2238%22%20y%3D%22608%22%20width%3D%226%22%20height%3D%2280%22%20fill%3D%22%23f4f6f7%22%2F%3E%0A%3Ctext%20x%3D%2254%22%20y%3D%22654%22%20font-size%3D%2211%22%20fill%3D%22%237a8a93%22%20font-family%3D%22sans-serif%22%3E%EC%B6%9C%EC%9E%85%EB%AC%B8%3C%2Ftext%3E%0A%3Crect%20x%3D%22964%22%20y%3D%2260%22%20width%3D%22300%22%20height%3D%22720%22%20rx%3D%228%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Ctext%20x%3D%2240%22%20y%3D%22788%22%20font-size%3D%2211%22%20fill%3D%22%235b6b70%22%20font-family%3D%22sans-serif%22%3E%EC%95%BD%EB%8F%84%20%E2%80%94%20%EC%98%88%EC%8B%9C%20%EC%84%9C%EB%B2%84%EC%8B%A4%2C%20%EC%8B%A4%EC%A0%9C%20%EB%B0%B0%EC%B9%98%EC%99%80%20%EB%8B%A4%EB%A6%84%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
-    "place": {
-      "rack-A01": [
-        216,
-        216,
-        80,
-        120
-      ],
-      "rack-A02": [
-        304,
-        216,
-        80,
-        120
-      ],
-      "rack-A03": [
-        392,
-        216,
-        80,
-        120
-      ],
-      "rack-A04": [
-        480,
-        216,
-        80,
-        120
-      ],
-      "rack-A05": [
-        568,
-        216,
-        80,
-        120
-      ],
-      "rack-A06": [
-        656,
-        216,
-        80,
-        120
-      ],
-      "rack-A07": [
-        744,
-        216,
-        80,
-        120
-      ],
-      "rack-A08": [
-        832,
-        216,
-        80,
-        120
-      ],
-      "rack-B01": [
-        216,
-        456,
-        80,
-        120
-      ],
-      "rack-B02": [
-        304,
-        456,
-        80,
-        120
-      ],
-      "rack-B03": [
-        392,
-        456,
-        80,
-        120
-      ],
-      "rack-B04": [
-        480,
-        456,
-        80,
-        120
-      ],
-      "rack-B05": [
-        568,
-        456,
-        80,
-        120
-      ],
-      "rack-B06": [
-        656,
-        456,
-        80,
-        120
-      ],
-      "rack-B07": [
-        744,
-        456,
-        80,
-        120
-      ],
-      "rack-B08": [
-        832,
-        456,
-        80,
-        120
-      ],
-      "crac-CRAC-1": [
-        260,
-        108,
-        220,
-        64
-      ],
-      "crac-CRAC-2": [
-        600,
-        108,
-        220,
-        64
-      ],
-      "crac-CRAC-3": [
-        600,
-        616,
-        220,
-        64
-      ],
-      "crac-CRAC-4": [
-        260,
-        616,
-        220,
-        64
-      ],
-      "pue": [
-        980,
-        100,
-        270,
-        150
-      ],
-      "it-load": [
-        980,
-        270,
-        130,
-        76
-      ],
-      "facility-load": [
-        1120,
-        270,
-        130,
-        76
-      ],
-      "over-range": [
-        980,
-        360,
-        270,
-        76
-      ],
-      "inlet-trend": [
-        980,
-        456,
-        270,
-        220
-      ]
+  data: {
+    room: {
+      from: 'dcim',
+      path: '/room/summary',
+      time: 'updatedAt',
+      fresh: 300,
+      fields: { pue: {}, itKw: {}, racksOverRecommended: {}, hottest: {}, hottestC: {}, note: {} },
     },
-    "shapes": {
-      "title": {
-        "text": "서버실 열 지도",
-        "at": [
-          24,
-          22
-        ],
-        "size": 24,
-        "tone": "next"
-      },
-      "note": {
-        "text": "랙마다 흡기 온도와 전력 · 항온항습기 상태 · 예시 데이터",
-        "at": [
-          24,
-          56
-        ],
-        "size": 13,
-        "tone": "past"
-      },
-      "side-title": {
-        "text": "서버실 전체",
-        "at": [
-          980,
-          72
-        ],
-        "size": 15,
-        "tone": "next"
-      }
-    }
-  }
+    racks: { from: 'dcim', path: '/room/racks', list: '/value', key: 'id', time: 'updatedAt', fresh: 300, fields: { id: {}, inletC: { unit: '°C' }, kw: { unit: 'kW' } } },
+    cooling: {
+      from: 'dcim',
+      path: '/room/cooling',
+      list: '/value',
+      key: 'id',
+      time: 'updatedAt',
+      fresh: 300,
+      fields: { id: {}, state: { state: { cooling: 'cooling', fault: 'fault', '*': 'fault' } }, supplyC: {} },
+    },
+    history: { from: 'dcim', path: '/room/inlet-history', list: '/value', answerTime: '/updatedAt', fields: { maxInletC: { label: '가장 더운 랙' }, time: { format: 'time' } } },
+  },
+  parts: {
+    hot: { as: 'element', element: 'hot', of: 'room', bind: { temp: 'hottestC', rack: 'hottest', note: 'note' } },
+    racks: { as: 'element', element: 'rack', each: 'racks', bind: { key: 'id', t: 'inletC', kw: 'kw' } },
+    cooling: { as: 'element', element: 'crac', each: 'cooling', bind: { key: 'id', state: 'state.status', word: 'state', c: 'supplyC' } },
+    scale: { as: 'element', element: 'scale' },
+    totals: { as: 'element', element: 'totals', of: 'room', bind: { pue: 'pue', it: 'itKw', over: 'racksOverRecommended' } },
+    history: {
+      as: 'chart.line',
+      frame: 'none',
+      of: 'history',
+      title: '흡기 온도 (°C) — 권장 27 · 허용 32',
+      x: 'time',
+      y: 'maxInletC',
+      xAxisType: 'time',
+      xFormat: 'time',
+      valueAxisZero: false,
+      legend: false,
+      colors: ['#ffd23c'],
+      referenceLines: [{ axis: 'y', value: 27, color: '#a99bc4' }, { axis: 'y', value: 32, color: '#ff4d6d' }],
+    },
+  },
+  layout: {
+    kind: 'canvas',
+    size: [1600, 900],
+    place: {
+      cooling: { 'CRAC-1': [48, 48, 508, 60], 'CRAC-2': [560, 48, 508, 60], 'CRAC-4': [48, 648, 508, 60], 'CRAC-3': [560, 648, 508, 60] },
+      racks: { ...rack('A', 116), ...rack('B', 410) },
+      scale: [48, 364, 1020, 28],
+      hot: [1124, 48, 428, 330],
+      totals: [48, 748, 1504, 104],
+      history: [1124, 396, 428, 312],
+    },
+  },
 };
 
 export const serverRoom: SamplePack = {
@@ -661,16 +116,16 @@ export const serverRoom: SamplePack = {
     "en": "Data center & energy"
   },
   kind: {
-    "ko": "서버실 평면도",
-    "en": "Room floor plan"
+    "ko": "열화상 평면",
+    "en": "Thermal plan"
   },
   domain: "it",
   styles: [
-    "operations"
+    "control-room"
   ],
   summary: {
-    "ko": "두 줄의 랙마다 흡기 온도(권장 27 °C·허용 32 °C 구간 색)와 전력을 랙이 선 자리에, 벽의 항온항습기마다 상태와 공급 온도를, 옆에는 PUE와 IT 부하, 가장 더운 랙의 흐름. 예시 데이터입니다.",
-    "en": "Each rack’s inlet temperature (coloured by the recommended 27 °C and allowable 32 °C bands) and power where it stands in two rows, each cooling unit’s state and supply temperature on the walls, and the room’s PUE, IT load and its hottest rack over time beside them. Example data."
+    "ko": "열화상 카메라로 내려다본 서버실 — 랙 열여섯이 흡기 온도만큼 보라에서 노랑까지 달아오르고, 옆 벽의 항온항습기 가운데 멈춘 것이 어느 줄을 데우는지 보입니다. 가장 더운 랙의 온도와 아침부터의 흐름, PUE와 전력도 함께. 예시 데이터입니다.",
+    "en": "A server room seen through a thermal camera from above — sixteen racks glow from violet to yellow by their inlet temperature, and which row the failed cooling unit on the wall is heating can be seen. With the hottest rack’s temperature and its course since the morning, the PUE and the power. Example data."
   },
   connectors: [
     {

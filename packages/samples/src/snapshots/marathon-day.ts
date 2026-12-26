@@ -34,7 +34,7 @@ export const snapshot: SampleSnapshot = {
         updatedAt: RECORDED,
       },
       '/race/stations': {
-        value: STATIONS.map(([km, state, water, note]) => ({ id: `s${km}`, name: `${km} km 급수대`, state, water, note, updatedAt: RECORDED })),
+        value: STATIONS.map(([km, state, water, note]) => ({ id: `s${km}`, name: `${km} km 급수대`, km: `${km} km`, state, water, note, updatedAt: RECORDED })),
         updatedAt: RECORDED,
       },
     },

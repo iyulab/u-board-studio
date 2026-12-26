@@ -27,11 +27,11 @@ export const snapshot: SampleSnapshot = {
       },
       "/line/machines": {
         "value": [
-          { "id": "PR-11", "state": "running", "updatedAt": "2026-10-15T05:29:00Z" },
-          { "id": "WR-11", "state": "running", "updatedAt": "2026-10-15T05:29:00Z" },
-          { "id": "SC-11", "state": "down", "updatedAt": "2026-10-15T05:29:00Z" },
-          { "id": "VI-11", "state": "running", "updatedAt": "2026-10-15T05:29:00Z" },
-          { "id": "PK-11", "state": "idle", "updatedAt": "2026-10-15T05:29:00Z" }
+          { "id": "PR-11", "name": "프레스", "state": "running", "updatedAt": "2026-10-15T05:29:00Z" },
+          { "id": "WR-11", "name": "용접 로봇", "state": "running", "updatedAt": "2026-10-15T05:29:00Z" },
+          { "id": "SC-11", "name": "체결기", "state": "down", "updatedAt": "2026-10-15T05:29:00Z" },
+          { "id": "VI-11", "name": "비전 검사기", "state": "running", "updatedAt": "2026-10-15T05:29:00Z" },
+          { "id": "PK-11", "name": "포장기", "state": "idle", "updatedAt": "2026-10-15T05:29:00Z" }
         ]
       },
       "/line/downtime": {

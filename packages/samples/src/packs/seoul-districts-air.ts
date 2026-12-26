@@ -1,521 +1,93 @@
-// Fine dust in all twenty-five districts of Seoul, from the national air quality network's real-time readings: a
-// tile for each district, set out roughly where it lies — north of the Han river above, south below — in the
-// colour of the reading's grade. The source issues each user a key, and always says in its answer whether it
-// served the request (`resultCode` "00").
+// Seoul's 25 districts on a hexagon tile map, each with its PM10 now from AirKorea's stations: one tile a district, every
+// tile the same size, so that a small district is as easy to read as a large one, with the river where it runs. The
+// source lists roadside stations too; only the 25 named after a district are asked for.
 
 import type { Board } from '@iyulab/u-board/domain';
+import { CONDENSED, FIGURES, WORDS, drawing } from '../drawing-kit.js';
 import type { SamplePack } from '../sample-pack.js';
 import { snapshot } from '../snapshots/seoul-districts-air.js';
 
+/** Where each district's tile stands: its row, and its place along the row (half steps, as hexagons pack). */
+const TILES: readonly (readonly [string, number, number])[] = [
+  ['강북구', 0, 3.5], ['도봉구', 0, 4.5], ['노원구', 0, 5.5],
+  ['은평구', 1, 2], ['종로구', 1, 3], ['성북구', 1, 4], ['동대문구', 1, 5], ['중랑구', 1, 6],
+  ['마포구', 2, 1.5], ['서대문구', 2, 2.5], ['중구', 2, 3.5], ['성동구', 2, 4.5], ['광진구', 2, 5.5],
+  ['강서구', 3, 0], ['양천구', 3, 1], ['영등포구', 3, 2], ['용산구', 3, 3], ['강동구', 3, 6],
+  ['구로구', 4, 1.5], ['동작구', 4, 2.5], ['서초구', 4, 3.5], ['강남구', 4, 4.5], ['송파구', 4, 5.5],
+  ['금천구', 5, 2], ['관악구', 5, 3],
+];
+const at = (row: number, column: number): [number, number, number, number] => [48 + column * 142, 26 + row * 124, 136, 156];
+
+const RIVER = drawing(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="1600" height="900" fill="#101c33"/>
+<path d="M-20 300 C120 340 180 400 300 410 S520 420 640 480 S830 500 930 440 S1010 320 1090 280" fill="none" stroke="#2b67b0" stroke-width="58" stroke-linecap="round"/>
+<path d="M1120 0H1600V900H1120Z" fill="#0b1426"/></svg>`);
+
 const board: Board = {
-  "statuses": {
-    "very-bad": {
-      "tone": "alarm"
-    }
+  board: {
+    theme: 'dark',
+    accent: '#63b3ff',
+    skin: { palette: { paper: '#0b1426', ink: '#f3f7ff', muted: '#93a6c8', rule: '#223250', backdrop: '#101c33' }, font: WORDS },
+    fonts: [CONDENSED],
   },
-  "data": {
-    "getCtprvnRltmMesureDnsty": {
-      "from": "air-korea",
-      "path": "/getCtprvnRltmMesureDnsty?returnType=json&sidoName=%EC%84%9C%EC%9A%B8&numOfRows=100&pageNo=1&ver=1.0",
-      "list": "/response/body/items",
-      "key": "stationName",
-      "time": "dataTime",
-      "zone": "Asia/Seoul",
-      "fresh": 7200,
-      "fields": {
-        "pm10Value": {
-          "label": "은평구"
-        },
-        "pm10Grade": {
-          "state": {
-            "1": "info",
-            "2": "ok",
-            "3": "warn",
-            "4": "very-bad",
-            "*": "idle"
-          }
-        },
-        "pm10Value-2": {
-          "label": "종로구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-3": {
-          "label": "강북구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-4": {
-          "label": "도봉구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-5": {
-          "label": "노원구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-6": {
-          "label": "서대문구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-7": {
-          "label": "중구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-8": {
-          "label": "성북구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-9": {
-          "label": "동대문구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-10": {
-          "label": "중랑구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-11": {
-          "label": "마포구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-12": {
-          "label": "용산구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-13": {
-          "label": "성동구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-14": {
-          "label": "광진구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-15": {
-          "label": "강서구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-16": {
-          "label": "영등포구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-17": {
-          "label": "동작구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-18": {
-          "label": "서초구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-19": {
-          "label": "강남구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-20": {
-          "label": "송파구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-21": {
-          "label": "강동구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-22": {
-          "label": "양천구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-23": {
-          "label": "구로구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-24": {
-          "label": "금천구",
-          "at": "/pm10Value"
-        },
-        "pm10Value-25": {
-          "label": "관악구",
-          "at": "/pm10Value"
-        }
-      }
-    }
+  statuses: {
+    good: { tone: 'info', label: '좋음' },
+    moderate: { tone: 'ok', label: '보통' },
+    bad: { tone: 'warn', label: '나쁨' },
+    'very-bad': { tone: 'alarm', label: '매우 나쁨' },
+    none: { tone: 'off', label: '점검 중' },
   },
-  "parts": {
-    "district-은평구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[은평구]",
-      "show": [
-        "pm10Value"
-      ],
-      "state": "pm10Grade"
+  elements: {
+    tile: {
+      template: '<article class="{{grade}}"><i></i><div><h2>{{name}}</h2><b>{{pm}}</b></div></article>',
+      style: `article{position:relative;height:100%;display:grid;place-items:center;font-family:${WORDS};color:#071a33;text-align:center}i{position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c)}div{position:relative}h2{margin:0 0 4px;font-size:20px;font-weight:700;white-space:nowrap}b{font:600 62px/.9 ${FIGURES}}.good{--c:#6fbcff}.moderate{--c:#6fd39c}.bad{--c:#ffb347}.very-bad{--c:#ff6a55}.none{--c:#2a3b5c;color:#aebddb}`,
+      props: { name: 'string', pm: 'string', grade: 'string' },
     },
-    "district-종로구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[종로구]",
-      "show": [
-        "pm10Value-2"
-      ],
-      "state": "pm10Grade"
+    mean: {
+      template: '<section><h1>서울 25개 구<br>미세먼지</h1><p><b>{{mean | fixed:0}}</b><span>µg/m³<br>평균 PM10</span></p></section>',
+      style: `section{height:100%;display:flex;flex-direction:column;justify-content:space-between;color:#f3f7ff;font-family:${WORDS}}h1{margin:0;font-size:38px;line-height:1.25;font-weight:700;letter-spacing:-.02em}p{margin:0;display:flex;align-items:flex-end;gap:16px}b{font:600 210px/.78 ${FIGURES};letter-spacing:-.03em}span{font-size:21px;line-height:1.4;color:#93a6c8;font-weight:600}`,
+      props: { mean: 'number' },
     },
-    "district-강북구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[강북구]",
-      "show": [
-        "pm10Value-3"
-      ],
-      "state": "pm10Grade"
+    key: {
+      template: '<ul><li class="a">좋음</li><li class="b">보통</li><li class="c">나쁨</li><li class="d">매우 나쁨</li><li class="e">점검</li></ul>',
+      style: `ul{height:100%;margin:0;padding:0;list-style:none;display:flex;gap:14px;align-items:center;color:#c8d5ee;font:600 17px/1 ${WORDS}}li{white-space:nowrap}li::before{content:'';display:inline-block;width:15px;height:17px;margin-right:7px;vertical-align:-3px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c)}.a{--c:#6fbcff}.b{--c:#6fd39c}.c{--c:#ffb347}.d{--c:#ff6a55}.e{--c:#4a5d83}`,
     },
-    "district-도봉구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[도봉구]",
-      "show": [
-        "pm10Value-4"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-노원구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[노원구]",
-      "show": [
-        "pm10Value-5"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-서대문구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[서대문구]",
-      "show": [
-        "pm10Value-6"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-중구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[중구]",
-      "show": [
-        "pm10Value-7"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-성북구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[성북구]",
-      "show": [
-        "pm10Value-8"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-동대문구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[동대문구]",
-      "show": [
-        "pm10Value-9"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-중랑구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[중랑구]",
-      "show": [
-        "pm10Value-10"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-마포구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[마포구]",
-      "show": [
-        "pm10Value-11"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-용산구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[용산구]",
-      "show": [
-        "pm10Value-12"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-성동구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[성동구]",
-      "show": [
-        "pm10Value-13"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-광진구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[광진구]",
-      "show": [
-        "pm10Value-14"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-강서구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[강서구]",
-      "show": [
-        "pm10Value-15"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-영등포구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[영등포구]",
-      "show": [
-        "pm10Value-16"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-동작구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[동작구]",
-      "show": [
-        "pm10Value-17"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-서초구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[서초구]",
-      "show": [
-        "pm10Value-18"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-강남구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[강남구]",
-      "show": [
-        "pm10Value-19"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-송파구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[송파구]",
-      "show": [
-        "pm10Value-20"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-강동구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[강동구]",
-      "show": [
-        "pm10Value-21"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-양천구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[양천구]",
-      "show": [
-        "pm10Value-22"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-구로구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[구로구]",
-      "show": [
-        "pm10Value-23"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-금천구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[금천구]",
-      "show": [
-        "pm10Value-24"
-      ],
-      "state": "pm10Grade"
-    },
-    "district-관악구": {
-      "as": "stat-list",
-      "of": "getCtprvnRltmMesureDnsty[관악구]",
-      "show": [
-        "pm10Value-25"
-      ],
-      "state": "pm10Grade"
-    }
   },
-  "layout": {
-    "kind": "canvas",
-    "size": [
-      1040,
-      600
-    ],
-    "background": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221040%22%20height%3D%22600%22%20viewBox%3D%220%200%201040%20600%22%3E%0A%3Crect%20width%3D%221040%22%20height%3D%22600%22%20fill%3D%22%23f6f8f7%22%2F%3E%0A%3Crect%20x%3D%22170%22%20y%3D%22100%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22310%22%20y%3D%22100%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22450%22%20y%3D%22100%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22590%22%20y%3D%22100%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22730%22%20y%3D%22100%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22170%22%20y%3D%22180%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22310%22%20y%3D%22180%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22450%22%20y%3D%22180%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22590%22%20y%3D%22180%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22730%22%20y%3D%22180%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22170%22%20y%3D%22260%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22310%22%20y%3D%22260%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22450%22%20y%3D%22260%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22590%22%20y%3D%22260%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22364%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22170%22%20y%3D%22364%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22310%22%20y%3D%22364%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22450%22%20y%3D%22364%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22590%22%20y%3D%22364%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22730%22%20y%3D%22364%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22870%22%20y%3D%22364%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%2230%22%20y%3D%22444%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22170%22%20y%3D%22444%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22310%22%20y%3D%22444%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Crect%20x%3D%22450%22%20y%3D%22444%22%20width%3D%22128%22%20height%3D%2260%22%20rx%3D%226%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23d6dedb%22%2F%3E%0A%3Cpath%20d%3D%22M%2020%20342%20C%20260%20326%2C%20520%20358%2C%20760%20338%20S%20980%20328%2C%201020%20340%22%20fill%3D%22none%22%20stroke%3D%22%239ccbe8%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Ctext%20x%3D%22970%22%20y%3D%22326%22%20font-size%3D%2212%22%20fill%3D%22%232f7fa8%22%20font-family%3D%22sans-serif%22%3E%ED%95%9C%EA%B0%95%3C%2Ftext%3E%0A%3Ctext%20x%3D%2220%22%20y%3D%22584%22%20font-size%3D%2211%22%20fill%3D%22%235b6b70%22%20font-family%3D%22sans-serif%22%3E%ED%83%80%EC%9D%BC%20%EC%A7%80%EB%8F%84%20%E2%80%94%20%EA%B5%AC%EC%9D%98%20%ED%81%AC%EA%B8%B0%C2%B7%EB%AA%A8%EC%96%91%EC%9D%80%20%EC%8B%A4%EC%A0%9C%EC%99%80%20%EB%8B%A4%EB%A6%84%2C%20%EC%9D%B4%EC%9B%83%ED%95%9C%20%EA%B5%AC%EB%A5%BC%20%EC%9D%B4%EC%9B%83%ED%95%9C%20%EC%B9%B8%EC%97%90%20%C2%B7%20%EC%9C%84%EA%B0%80%20%EB%B6%81%EC%AA%BD%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
-    "place": {
-      "district-은평구": [
-        170,
-        100,
-        128,
-        60
-      ],
-      "district-종로구": [
-        310,
-        100,
-        128,
-        60
-      ],
-      "district-강북구": [
-        450,
-        100,
-        128,
-        60
-      ],
-      "district-도봉구": [
-        590,
-        100,
-        128,
-        60
-      ],
-      "district-노원구": [
-        730,
-        100,
-        128,
-        60
-      ],
-      "district-서대문구": [
-        170,
-        180,
-        128,
-        60
-      ],
-      "district-중구": [
-        310,
-        180,
-        128,
-        60
-      ],
-      "district-성북구": [
-        450,
-        180,
-        128,
-        60
-      ],
-      "district-동대문구": [
-        590,
-        180,
-        128,
-        60
-      ],
-      "district-중랑구": [
-        730,
-        180,
-        128,
-        60
-      ],
-      "district-마포구": [
-        170,
-        260,
-        128,
-        60
-      ],
-      "district-용산구": [
-        310,
-        260,
-        128,
-        60
-      ],
-      "district-성동구": [
-        450,
-        260,
-        128,
-        60
-      ],
-      "district-광진구": [
-        590,
-        260,
-        128,
-        60
-      ],
-      "district-강서구": [
-        30,
-        364,
-        128,
-        60
-      ],
-      "district-영등포구": [
-        170,
-        364,
-        128,
-        60
-      ],
-      "district-동작구": [
-        310,
-        364,
-        128,
-        60
-      ],
-      "district-서초구": [
-        450,
-        364,
-        128,
-        60
-      ],
-      "district-강남구": [
-        590,
-        364,
-        128,
-        60
-      ],
-      "district-송파구": [
-        730,
-        364,
-        128,
-        60
-      ],
-      "district-강동구": [
-        870,
-        364,
-        128,
-        60
-      ],
-      "district-양천구": [
-        30,
-        444,
-        128,
-        60
-      ],
-      "district-구로구": [
-        170,
-        444,
-        128,
-        60
-      ],
-      "district-금천구": [
-        310,
-        444,
-        128,
-        60
-      ],
-      "district-관악구": [
-        450,
-        444,
-        128,
-        60
-      ]
-    },
-    "shapes": {
-      "title": {
-        "text": "서울 25개 구 — 미세먼지",
-        "at": [
-          20,
-          18
-        ],
-        "size": 24,
-        "tone": "next"
+  data: {
+    districts: {
+      from: 'air-korea',
+      path: '/getCtprvnRltmMesureDnsty?returnType=json&sidoName=%EC%84%9C%EC%9A%B8&numOfRows=100&pageNo=1&ver=1.0',
+      list: '/response/body/items',
+      key: 'stationName',
+      where: { stationName: { in: TILES.map(([name]) => name) } },
+      time: 'dataTime',
+      zone: 'Asia/Seoul',
+      fresh: 7200,
+      fields: {
+        stationName: {},
+        pm10Value: { label: 'PM10' },
+        pm10Grade: { state: { '1': 'good', '2': 'moderate', '3': 'bad', '4': 'very-bad', '*': 'none' } },
+        mean: { derive: { op: 'avg', field: 'pm10Value' } },
       },
-      "note": {
-        "text": "구마다 PM10(㎍/㎥) · 색은 에어코리아 등급(좋음·보통·나쁨·매우나쁨) · ‘-’는 점검 중",
-        "at": [
-          20,
-          50
-        ],
-        "size": 13,
-        "tone": "past"
-      }
-    }
-  }
+    },
+  },
+  parts: {
+    tile: { as: 'element', element: 'tile', each: 'districts', bind: { name: 'stationName', pm: 'pm10Value', grade: 'pm10Grade.status' } },
+    mean: { as: 'element', element: 'mean', of: 'districts', bind: { mean: 'mean' } },
+    highest: { as: 'bar-list', of: 'districts', title: '높은 순서', frame: 'none', label: 'stationName', value: 'pm10Value', state: 'pm10Grade', sort: 'desc', maxItems: 7, max: 80 },
+    key: { as: 'element', element: 'key' },
+  },
+  layout: {
+    kind: 'canvas',
+    size: [1600, 900],
+    background: RIVER,
+    place: {
+      tile: Object.fromEntries(TILES.map(([name, row, column]) => [name, at(row, column)])),
+      mean: [1168, 48, 384, 330],
+      highest: [1168, 410, 384, 390],
+      key: [1168, 818, 384, 34],
+    },
+  },
 };
 
 export const seoulDistrictsAir: SamplePack = {
@@ -529,16 +101,17 @@ export const seoulDistrictsAir: SamplePack = {
     "en": "Environment & air"
   },
   kind: {
-    "ko": "타일 지도",
-    "en": "Tile map"
+    "ko": "육각 타일 지도",
+    "en": "Hexagon tile map"
   },
   domain: "environment",
   styles: [
-    "operations"
+    "drawing",
+    "control-room"
   ],
   summary: {
-    "ko": "25개 구마다 PM10과 에어코리아 등급 색을, 이웃한 구를 이웃한 칸에 놓은 타일 지도로. 원천이 이용자마다 키를 발급해, 설치본에서 만들 때 발급받은 키가 필요합니다.",
-    "en": "Each of the 25 districts’ PM10 in the colour of its grade, on a tile map that keeps neighbouring districts side by side. The source issues each user a key, so creating it in an installation needs one."
+    "ko": "서울 25개 구를 육각 타일로 — 이웃한 구가 이웃한 칸에 놓이고, 한강이 그 사이를 흐릅니다. 타일마다 PM10과 등급 색, 측정을 쉬는 구는 비워 둡니다. 오른쪽은 스물다섯 구의 평균과 높은 순서. 원천이 이용자마다 키를 발급해, 설치본에서 만들 때 발급받은 키가 필요합니다.",
+    "en": "Seoul’s 25 districts as hexagon tiles — neighbours stay neighbours, and the Han runs between them. Each tile has its PM10 in the colour of its grade; one whose station rests is left hollow. On the right, the mean of the twenty-five and the highest first. The source issues each user a key, so creating it in an installation needs one."
   },
   connectors: [
     {

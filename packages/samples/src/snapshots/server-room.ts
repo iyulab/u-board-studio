@@ -9,7 +9,7 @@ export const snapshot: SampleSnapshot = {
   "responses": {
     "dcim": {
       "/room/summary": {
-        "pue": 1.58,
+        "pue": 1.58, "hottest": "B06", "hottestC": 33.4, "note": "바로 옆 CRAC-3이 멈춘 뒤 한 시간째 오르는 중",
         "itKw": 99.1,
         "facilityKw": 156.6,
         "racksOverRecommended": 4,
