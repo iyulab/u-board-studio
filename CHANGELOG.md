@@ -12,6 +12,8 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-26
+
 ### Added
 
 - **A click on a board can choose what it shows.** A part's trigger may give one of the board's variables a value (`set-variable`), and what reads the variable is drawn again — in the console and in a shared link. The choice is kept in the address (`?v.<name>=<value>`), so a reload or a copied link opens the board at it.
