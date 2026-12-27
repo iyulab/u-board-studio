@@ -14,6 +14,21 @@ export interface CachedValue {
   value: unknown;
   observedAt: string;
   readAt: number;
+  /** Since when every read has given this same value, as far as this process has seen (epoch ms) — `seenSince`. */
+  since?: number;
+}
+
+/** The longest pause between two reads that still counts as having watched a value. Longer — nobody had the board open,
+ *  or the source was out — and it could have changed and come back unseen. */
+const WATCH_GAP_MS = 5 * 60_000;
+
+/** Since when the value of a read has been the same (epoch ms): the start of the unbroken run of reads that gave it, or this read when
+ *  the value is new or nobody was watching. At least that long, never longer: what happened before the first read is not known.
+ *  `undefined` for a list or an object, which is not one value that can be stuck. */
+function seenSince(previous: CachedValue | undefined, value: unknown, readAt: number, windowMs: number): number | undefined {
+  if (value === undefined || (typeof value === 'object' && value !== null)) return undefined;
+  const watched = previous?.since !== undefined && previous.value === value && readAt - previous.readAt <= Math.max(WATCH_GAP_MS, 3 * windowMs);
+  return watched ? Math.min(previous.since!, readAt) : readAt;
 }
 
 /** Process-wide state the resolve proxy keeps between requests. */
@@ -534,11 +549,15 @@ export async function resolveConnectorValue(
     const reading = readHttpRef(body, ref, ref.observedAtPath === undefined ? Math.min(answeredAt, readAt) : readAt, Date.now());
     if (!reading.ok) throw new StageError('response', new Error(reading.message), reading.reason);
     const result = resolvedReading(reading);
-    state.values.set(cacheKey, { value: result.value, observedAt: result.observedAt!, readAt });
+    const since = seenSince(state.values.get(cacheKey), result.value, readAt, windowMs);
+    state.values.set(cacheKey, { value: result.value, observedAt: result.observedAt!, readAt, since });
     // An answer from the last read says nothing about whether the source works again.
     if (!fromLast && state.failures.delete(cacheKey)) console.warn(`${where}: recovered`);
-    // The source answered with its latest — shown as `stale` (`lagging`) when older than the binding expects.
-    return result;
+    // The source answered with its latest — shown as `stale` (`lagging`) when older than the binding expects. Since when it has been the
+    // same is the source's to say; one that is not asked for it is answered for by what the reads have seen.
+    return ref.unchangedSincePath === undefined && since !== undefined && since < readAt
+      ? { ...result, unchangedSince: new Date(since).toISOString() }
+      : result;
   } catch (err) {
     const { stage, message, reason, withdrawn } = err as StageError;
     if (withdrawn) state.values.delete(cacheKey);

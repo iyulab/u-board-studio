@@ -14,6 +14,7 @@ do when upgrading. Each release's notes carry its section.
 
 ### Added
 
+- The server says since when it has read the same value (`unchangedSince`), for a source that does not say when a value last changed. It counts from the first read of an unbroken run — a pause of more than five minutes in which no board read it, or a restart, starts it over — so the time is at least that long.
 - `UBOARD_LINK_ORIGINS` lists the sites a click on a board may open, in the console, the editor and a share link alike ([self-hosting](docs/self-hosting.md)). Unset, nothing changes: a link opens at any `https://` address its author wrote.
 
 ## [0.35.0] - 2026-12-27

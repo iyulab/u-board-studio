@@ -213,7 +213,7 @@ describe('generic HTTP connector against an OData v4 source behind OAuth 2.0 cli
   it('takes a fresh token and retries once when the source revokes the one in use', async () => {
     expect(await resolve({ path: "/Assets('P-101')", valuePath: 'Status' })).toEqual({ value: 'Running', quality: 'live', observedAt: expect.any(String) });
     source.revoked.add('tok-1');
-    expect(await resolve({ path: "/Assets('P-101')", valuePath: 'Status' })).toEqual({ value: 'Running', quality: 'live', observedAt: expect.any(String) });
+    expect(await resolve({ path: "/Assets('P-101')", valuePath: 'Status' })).toEqual({ value: 'Running', quality: 'live', observedAt: expect.any(String), unchangedSince: expect.any(String) });
     expect(source.issued).toEqual(['tok-1', 'tok-2']);
     expect(source.dataRequests.map(r => r.authorization)).toEqual(['Bearer tok-1', 'Bearer tok-1', 'Bearer tok-2']);
   });

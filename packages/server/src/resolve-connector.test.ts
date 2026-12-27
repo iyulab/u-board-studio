@@ -52,6 +52,47 @@ describe('reuse of recent upstream reads', () => {
   });
 });
 
+describe('since when a value has been the same', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const start = Date.parse('2026-05-01T00:00:00Z');
+  const minutes = (n: number) => new Date(start + n * 60_000).toISOString();
+
+  /** Reads the value at each minute, from a source that stamps every answer anew, and gives what each read says. */
+  async function sinceAt(reads: [minute: number, value: unknown][], ref: Record<string, unknown> = {}) {
+    let answer: unknown;
+    const state = stateWith(vi.fn(async () => json(answer)));
+    const said: (string | undefined)[] = [];
+    const clock = vi.spyOn(Date, 'now');
+    for (const [minute, v] of reads) {
+      clock.mockReturnValue(start + minute * 60_000);
+      answer = { v, at: minutes(minute), changed: minutes(-60) };
+      const result = await resolveConnectorValue(connector, new URL('https://plant.example.com/a'), { path: '/a', valuePath: 'v', observedAtPath: 'at', ...ref }, state);
+      expect(result.quality).toBe('live');
+      said.push(result.unchangedSince);
+    }
+    return said;
+  }
+
+  it('is the first of the reads that gave it, and starts over when it changes', async () => {
+    expect(await sinceAt([[0, 7], [1, 7], [2, 7], [3, 8], [4, 8]])).toEqual([undefined, minutes(0), minutes(0), undefined, minutes(3)]);
+  });
+
+  it('starts over after a pause nobody watched', async () => {
+    expect(await sinceAt([[0, 'run'], [1, 'run'], [60, 'run'], [61, 'run']])).toEqual([undefined, minutes(0), undefined, minutes(60)]);
+  });
+
+  it('counts a source that is read seldom as watched at its own pace', async () => {
+    // Allowed to be eight hours old, it is asked once an hour.
+    expect(await sinceAt([[0, 7], [60, 7]], { maxAgeSeconds: 8 * 3600 })).toEqual([undefined, minutes(0)]);
+  });
+
+  it('leaves the word to a source that says it, and says nothing of a list', async () => {
+    expect(await sinceAt([[0, 7], [1, 7]], { unchangedSincePath: 'changed' })).toEqual([minutes(-60), minutes(-60)]);
+    expect(await sinceAt([[0, [1]], [1, [1]]])).toEqual([undefined, undefined]);
+  });
+});
+
 describe('slow sources (stale-while-revalidate)', () => {
   /** A fetch whose answers the test hands out one by one, each when it says so. */
   function heldFetch() {
