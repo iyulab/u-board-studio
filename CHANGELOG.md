@@ -12,6 +12,8 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-27
+
 ### Added
 
 - A data read takes an answer keyed by names as a list (`members`), one item per name.
