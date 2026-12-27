@@ -64,6 +64,12 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
   ],
+  // The console here is the development server's: opening the editor asks it for some four hundred modules, each transformed
+  // when first asked for. The default five seconds measured that, not the console — a trace of a failure ended with the last
+  // modules still on their way. What a spec expects is unchanged; it only waits long enough for a first load —
+  // and the longest spec, which goes through every page in both themes, takes twenty seconds on an idle machine.
+  expect: { timeout: 15_000 },
+  timeout: 60_000,
   // A failure keeps its trace (requests, route changes, timings): the rare one that passes again on a re-run leaves
   // its evidence behind instead of a bare timeout.
   use: { baseURL: 'http://localhost:5175', trace: 'retain-on-failure' },
