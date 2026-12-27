@@ -1,5 +1,5 @@
 // The triggers of a board, edited with the triggers editor of its picture: each trigger
-// shown in the picture's words (a part is a node, a status a state, a link fills in `{{node}}` and `{{state}}`) and
+// shown in the picture's words (a part is a node, a status a state) and
 // written back in the board's — keeping the `field` a trigger reads a status of while it still names the same part.
 
 import type { Trigger as ViewTrigger, TriggerAction as ViewTriggerAction } from '@iyulab/u-board/picture';
@@ -39,8 +39,7 @@ function shown(t: Trigger): ViewTrigger {
     on,
     ...(t.when !== undefined ? { when: { node: t.when.part, state: t.when.status } } : {}),
     do: t.do.map((a): ViewTriggerAction => (a.action === 'focus' ? { action: 'focus', node: a.part }
-      : a.action === 'open-link' ? { action: 'open-link', url: a.url.replace(/\{\{\s*part\s*\}\}/g, '{{node}}').replace(/\{\{\s*status\s*\}\}/g, '{{state}}') }
-        : a)),
+      : a)),
   };
 }
 
@@ -59,7 +58,6 @@ function written(t: ViewTrigger, was?: Trigger): Trigger {
       ? { when: { part: t.when.node, ...field(t.when.node, was?.when), status: Array.isArray(t.when.state) && t.when.state.length === 1 ? t.when.state[0]! : t.when.state } }
       : {}),
     do: t.do.map((a): TriggerAction => (a.action === 'focus' ? { action: 'focus', part: a.node }
-      : a.action === 'open-link' ? { action: 'open-link', url: a.url.replace(/\{\{\s*node\s*\}\}/g, '{{part}}').replace(/\{\{\s*state\s*\}\}/g, '{{status}}') }
-        : a)),
+      : a)),
   };
 }

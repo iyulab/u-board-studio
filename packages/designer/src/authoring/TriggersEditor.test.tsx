@@ -67,6 +67,23 @@ describe('TriggersEditor on a part', () => {
     expect(written(container)[0].do).toEqual([{ action: 'go-to-board', board: 'b3', variables: { line: 'L2' } }]);
   });
 
+  it('writes an address the data holds for a click, and for no other event', () => {
+    const { container } = render(<Harness node="pump" />);
+    fireEvent.click(screen.getByRole('button', { name: L.addTrigger }));
+    fireEvent.change(screen.getByLabelText(L.triggerAction.replace('{n}', '1')), { target: { value: 'open-link' } });
+    fireEvent.change(screen.getByLabelText(L.triggerLinkUrl.replace('{n}', '1')), { target: { value: '{{href}}' } });
+    expect(written(container)).toEqual([{ on: { event: 'click', node: 'pump' }, do: [{ action: 'open-link', url: '{{href}}' }] }]);
+  });
+
+  it('refuses an address the data holds when the board opens', () => {
+    const { container } = render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: L.addTrigger }));
+    fireEvent.change(screen.getByLabelText(L.triggerAction.replace('{n}', '1')), { target: { value: 'open-link' } });
+    fireEvent.change(screen.getByLabelText(L.triggerLinkUrl.replace('{n}', '1')), { target: { value: '{{href}}' } });
+    expect(written(container)).toEqual([]);
+    expect(screen.getByText(L.triggerLinkRefused)).toBeInTheDocument();
+  });
+
   it('does not write a link a board may not open, and says why', () => {
     const { container } = render(<Harness node="pump" />);
     fireEvent.click(screen.getByRole('button', { name: L.addTrigger }));

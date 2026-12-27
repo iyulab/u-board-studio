@@ -640,7 +640,7 @@ export const DEFAULT_AUTHORING_LABELS: AuthoringLabels = {
   removeTrigger: 'Remove trigger {n}',
   addTrigger: 'Add trigger',
   triggerIncomplete: 'Fill in every field — the trigger is saved once it is complete.',
-  triggerLinkRefused: 'A link must be an https:// address or a path on this installation (/…).',
+  triggerLinkRefused: 'A link must be an https:// address or a path on this installation (/…) — or, for a click, one field that holds the address ({{field}}).',
   mapped: 'mapped',
   previewLive: 'live',
 

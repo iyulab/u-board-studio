@@ -264,7 +264,7 @@ export const KO_AUTHORING_LABELS: AuthoringLabels = {
   removeTrigger: '트리거 {n} 지우기',
   addTrigger: '트리거 추가',
   triggerIncomplete: '칸을 모두 채우세요 — 트리거는 완성되면 저장됩니다.',
-  triggerLinkRefused: '링크는 https:// 주소나 이 설치의 경로(/…)여야 합니다.',
+  triggerLinkRefused: '링크는 https:// 주소나 이 설치의 경로(/…)여야 합니다. 누를 때는 주소를 가진 필드 하나({{필드}})도 됩니다.',
   mapped: '매핑됨',
   previewLive: '정상',
 

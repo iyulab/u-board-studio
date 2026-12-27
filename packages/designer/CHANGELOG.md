@@ -8,15 +8,17 @@ All notable changes to this package are documented here. The format follows
 
 ### Added
 
+- The link field of the triggers editor takes an address the data holds, `{{field}}` alone, for a click.
 - The triggers editor writes `set-variable`: a click gives one of the board's variables a value, offered from the values it lists. In View the choice is drawn; Edit shows the board at its own values again.
 
 ### Changed
 
 - A part left out while its list is empty (`empty: false`) stays in Edit, where it is set; View leaves it out, as a viewer sees it.
-- Follows `@iyulab/u-board` `^0.52.0` and `@iyulab/u-widgets` `^0.56.0`. The labels gain `triggerSetVariable`, `triggerVariable` and `triggerVariableValue`.
+- Follows `@iyulab/u-board` `^0.53.0` and `@iyulab/u-widgets` `^0.56.0`. The labels gain `triggerSetVariable`, `triggerVariable` and `triggerVariableValue`.
 
 ### Fixed
 
+- A link is edited in the board's own words, `{{part}}` and `{{status}}`. It was shown in others, and a link that fills in a field named `state` or `node` was written back as the status or the part.
 - Editing a trigger that shows another board keeps the `variables` it hands over.
 
 ## [0.3.0] - 2026-11-02

@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from '@playwright/test';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 
 async function expectNoAxeViolations(page: Page, label: string) {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -57,4 +59,60 @@ test('a trigger made in the editor: written once complete, run in View, and gone
   await page.getByRole('button', { name: '항목 삭제' }).click();
   await page.getByRole('button', { name: '저장', exact: true }).click();
   await expect(page.getByText('저장됨')).toBeVisible();
+});
+
+// The address is the data's, so where a click may go is the installation's to say (`UBOARD_LINK_ORIGINS`): written in the
+// editor, opened from a share link.
+test('a click opens an address the data holds, at a site the installation lists and at no other', async ({ page, browser }) => {
+  const records = createServer((_req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify([
+      { id: 'A1', state: 'https://records.example.com/a1' },
+      { id: 'B2', state: 'https://elsewhere.example.net/b2' },
+    ]));
+  });
+  await new Promise<void>(resolve => records.listen(0, resolve));
+  try {
+    // Signed in as the owner the test above made.
+    const login = await page.request.post('/api/auth/login', { data: { email: 'e2e-triggers-owner@test.com', password: 'p4ssword!' } });
+    const at = `/api/workspaces/${(await login.json()).activeWorkspaceId}`;
+    const connector = await (await page.request.post(`${at}/connectors`, {
+      data: { name: 'Records', baseUrl: `http://127.0.0.1:${(records.address() as AddressInfo).port}`, authType: 'none' },
+    })).json();
+    const board = await (await page.request.post(`${at}/boards`, { data: { name: 'Records' } })).json();
+    expect((await page.request.put(`${at}/boards/${board.id}`, {
+      data: {
+        document: {
+          // A field named like one of a link's own words stays the field.
+          data: { records: { from: connector.id, path: '/records', list: '', key: 'id', fields: { id: {}, state: {} } } },
+          parts: { records: { as: 'table', of: 'records', show: ['id'] } },
+          layout: { kind: 'grid', items: ['records'] },
+        },
+      },
+    })).ok()).toBe(true);
+
+    await page.goto(`/boards/${board.id}/edit`);
+    await page.getByRole('region', { name: '편집기' }).locator('.ub-authoring__pick').first().click();
+    await page.getByRole('button', { name: '트리거 추가' }).click();
+    await page.getByRole('combobox', { name: '동작 1', exact: true }).selectOption('open-link');
+    await page.getByRole('textbox', { name: '링크 1' }).fill('{{state}}');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await expect(page.getByText('저장됨')).toBeVisible();
+    const saved = (await (await page.request.get(`${at}/boards/${board.id}`)).json()).document;
+    expect(saved.triggers).toEqual([{ on: { event: 'click', part: 'records' }, do: [{ action: 'open-link', url: '{{state}}' }] }]);
+
+    const { token } = await (await page.request.post(`${at}/boards/${board.id}/share-tokens`)).json();
+    const visitor = await browser.newContext();
+    await visitor.route(/example\.(com|net)/, route => route.fulfill({ body: 'a record' }));
+    const shared = await visitor.newPage();
+    await shared.goto(`http://localhost:5176/?board=${board.id}&token=${token}`);
+    await shared.getByText('B2', { exact: true }).click();
+    const opened = visitor.waitForEvent('page');
+    await shared.getByText('A1', { exact: true }).click();
+    await expect(await opened).toHaveURL('https://records.example.com/a1');
+    expect(visitor.pages()).toHaveLength(2);
+    await visitor.close();
+  } finally {
+    records.close();
+  }
 });

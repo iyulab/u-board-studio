@@ -1,7 +1,7 @@
 import { FIELD_STYLE } from './field-style.js';
 import { type DesignerLabels } from '../labels.js';
 import { useId, useState } from 'react';
-import { isTriggerLink, placedIn, type Trigger, type TriggerAction, type TriggerEvent, type ViewDocument } from '@iyulab/u-board/picture';
+import { isDataLink, isTriggerLink, placedIn, type Trigger, type TriggerAction, type TriggerEvent, type ViewDocument } from '@iyulab/u-board/picture';
 import { partNamer } from './part-names.js';
 import { stateNames } from './StatesEditor.js';
 import { removeTrigger, replaceTrigger, withTrigger } from '../editing/trigger-editing.js';
@@ -83,7 +83,8 @@ function triggerOf(draft: Draft, node: string | undefined): { problem: 'incomple
     const text = value.trim();
     if (text === '') return { problem: 'incomplete' };
     if (action === 'open-link') {
-      if (!isTriggerLink(text)) return { problem: 'link' };
+      // An address the data holds opens on a click only.
+      if (!isTriggerLink(text) && !(on.event === 'click' && isDataLink(text))) return { problem: 'link' };
       actions.push({ action, url: text });
     } else if (action === 'emit') {
       if (!name(text)) return { problem: 'incomplete' };
@@ -330,7 +331,7 @@ function TriggerRow({
                 <input
                   value={action.value}
                   onChange={e => setAction({ ...action, value: e.target.value })}
-                  placeholder={action.action === 'open-link' ? 'https://example.com/asset/{{node}}' : action.action === 'emit' ? 'details' : action.action === 'set-variable' ? '{{key}}' : ''}
+                  placeholder={action.action === 'open-link' ? 'https://example.com/asset/{{part}}' : action.action === 'emit' ? 'details' : action.action === 'set-variable' ? '{{key}}' : ''}
                   list={action.action === 'set-variable' && variables[action.variable ?? ''] ? `${valuesId}-${i}` : undefined}
                 />
               </label>

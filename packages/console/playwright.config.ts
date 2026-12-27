@@ -45,6 +45,7 @@ export default defineConfig({
         UBOARD_SESSION_SECRET: 'e2e-test-secret-32-chars-long',
         UBOARD_SECRETS_KEY: 'e2e-test-secrets-key-at-least-32-chars',
         UBOARD_CONNECTOR_ADDRESSES: 'any',
+        UBOARD_LINK_ORIGINS: 'https://records.example.com',
         SENDWAY_API_KEY: 'e2e-sendway-key',
         SENDWAY_BASE_URL: 'http://127.0.0.1:4011',
       },

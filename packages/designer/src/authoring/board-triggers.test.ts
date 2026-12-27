@@ -12,7 +12,7 @@ describe('boardTriggerEditing', () => {
   it('shows a board’s triggers in the first version’s words, with its statuses offered for any part', () => {
     const editing = boardTriggerEditing(board, ['card', 'pump/P1'], () => {});
     expect(editing.triggers).toEqual([
-      { on: { event: 'click', node: 'card' }, when: { node: 'card', state: 'fault' }, do: [{ action: 'open-link', url: '/x/{{node}}/{{state}}' }, { action: 'focus', node: 'pump/P1' }] },
+      { on: { event: 'click', node: 'card' }, when: { node: 'card', state: 'fault' }, do: [{ action: 'open-link', url: '/x/{{part}}/{{status}}' }, { action: 'focus', node: 'pump/P1' }] },
       { on: { event: 'enter', node: 'card', state: 'fault' }, do: [{ action: 'emit', name: 'fault' }] },
     ]);
     expect(editing.parts).toEqual(['card', 'pump/P1']);
@@ -26,12 +26,19 @@ describe('boardTriggerEditing', () => {
     expect(current.triggers![1]).toEqual({ on: { event: 'enter', part: 'card', field: 'state', status: 'ok' }, do: [{ action: 'emit', name: 'fine' }] });
     editing.onReplace(1, { on: { event: 'enter', node: 'other', state: 'ok' }, do: [{ action: 'emit', name: 'fine' }] });
     expect(current.triggers![1]!.on).toEqual({ event: 'enter', part: 'other', status: 'ok' });
-    editing.onAdd({ on: { event: 'open' }, do: [{ action: 'open-link', url: '/board/{{node}}' }] });
+    editing.onAdd({ on: { event: 'open' }, do: [{ action: 'open-link', url: '/board/{{part}}' }] });
     expect(current.triggers![2]).toEqual({ on: { event: 'open' }, do: [{ action: 'open-link', url: '/board/{{part}}' }] });
     editing.onRemove(0);
     editing.onRemove(0);
     editing.onRemove(0);
     expect(current.triggers).toBeUndefined();
+  });
+
+  it('leaves a link as the board writes it — a field may be named "state" or "node"', () => {
+    let current = { ...board, triggers: [{ on: { event: 'click', part: 'card' }, do: [{ action: 'open-link', url: '/x/{{state}}/{{node}}' }] }] } as Board;
+    const editing = boardTriggerEditing(current, [], update => { current = update(current); });
+    editing.onReplace(0, editing.triggers![0]!);
+    expect(current.triggers![0]!.do).toEqual([{ action: 'open-link', url: '/x/{{state}}/{{node}}' }]);
   });
 
   it('offers the board’s variables, each with the values it lists', () => {
