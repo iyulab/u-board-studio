@@ -86,6 +86,7 @@ export function createBoardsRouter(config: AppConfig, resolveState: ResolveState
         revision: board.revision,
         elementOrigins: config.elementOrigins ?? [],
         mediaOrigins: mediaOriginsOf(config),
+        ...(config.linkOrigins && { linkOrigins: config.linkOrigins }),
         ...(config.elementFrameOrigin && { elementFrames: elementFramesAddress(config.elementFrameOrigin, board.id) }),
       });
   });

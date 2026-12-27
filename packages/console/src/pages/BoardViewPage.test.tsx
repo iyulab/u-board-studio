@@ -88,6 +88,23 @@ describe('BoardViewPage', () => {
     expect(api.getBoard).toHaveBeenCalledTimes(2);
   });
 
+  it('opens a link only at the sites the installation lists, when it lists some', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const link: Board = { ...plain, triggers: [{ on: { event: 'click', part: 'b' }, do: [{ action: 'open-link', url: 'https://records.example.com/1' }] }] };
+    try {
+      for (const [linkOrigins, opened] of [[['https://other.example.com'], 0], [['https://records.example.com'], 1], [undefined, 1]] as const) {
+        vi.mocked(api.getBoard).mockResolvedValue({ ...stored('b1', 'Floor 1', link), ...(linkOrigins && { linkOrigins: [...linkOrigins] }) });
+        const page = renderPage();
+        await userEvent.click(within(await screen.findByRole('region', { name: 'Floor 1' })).getByRole('button'));
+        expect(open).toHaveBeenCalledTimes(opened);
+        open.mockClear();
+        page.unmount();
+      }
+    } finally {
+      open.mockRestore();
+    }
+  });
+
   it('shows an error instead of staying on the loading placeholder when the board does not load', async () => {
     vi.mocked(api.getBoard).mockRejectedValue(new Error('network down'));
     renderPage();

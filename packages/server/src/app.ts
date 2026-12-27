@@ -64,6 +64,8 @@ export interface AppConfig {
   elementOrigins?: string[];
   /** The origins the widgets and the background of a board may load media from (`UBOARD_MEDIA_ORIGINS`). Unset: the page's own. */
   mediaOrigins?: string[];
+  /** The origins a link of a board may open (`UBOARD_LINK_ORIGINS`). Unset: any `https` origin its author wrote, none the data chose. */
+  linkOrigins?: string[];
   /** Where each script element definition's frames are served from an origin of its own — `https://*.frames.example.com`
    *  (`UBOARD_ELEMENT_FRAME_ORIGIN`); needs `publicUrl`. Unset: from the server's own origin. */
   elementFrameOrigin?: string;

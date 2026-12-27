@@ -8,7 +8,7 @@ import './App.css';
 /** The lists that gave no answer when the picture was made, each with the reason its reader gave, if any. */
 type Unread = Record<string, string | null>;
 
-type LoadedState = { name: string; unread: Unread; document: ViewDocument; adapters: readonly Adapter[]; revision?: number; elementOrigins: readonly string[]; elementFrames: string };
+type LoadedState = { name: string; unread: Unread; document: ViewDocument; adapters: readonly Adapter[]; revision?: number; linkOrigins?: readonly string[]; elementOrigins: readonly string[]; elementFrames: string };
 
 type BoardBody = {
   name: string;
@@ -23,6 +23,7 @@ type BoardBody = {
   elementOrigins?: string[];
   /** The origins the media of the board's widgets and its background may load from. */
   mediaOrigins?: string[];
+  linkOrigins?: string[];
   /** Where the board's script elements' frames are served, when each definition has an origin of its own. */
   elementFrames?: string;
   connectorIds: string[];
@@ -159,7 +160,7 @@ export function App() {
       shown.current.unread = JSON.stringify(body.unread ?? {});
       // Before the first widget of the board is drawn: the page reads the list each time a widget draws.
       setMediaOrigins(body.mediaOrigins ?? ['self']);
-      setState({ name: body.name, unread: body.unread ?? {}, document: body.picture, adapters, revision: body.revision, elementOrigins: body.elementOrigins ?? [], elementFrames: body.elementFrames ?? `${API_BASE}/element-frames/${encodeURIComponent(boardId)}` });
+      setState({ name: body.name, unread: body.unread ?? {}, document: body.picture, adapters, revision: body.revision, linkOrigins: body.linkOrigins, elementOrigins: body.elementOrigins ?? [], elementFrames: body.elementFrames ?? `${API_BASE}/element-frames/${encodeURIComponent(boardId)}` });
     };
     read()
       .then(async res => {
@@ -223,6 +224,7 @@ export function App() {
           labels={KO_LABELS}
           clock={apiClock.now}
           elementOrigins={state.elementOrigins}
+          linkOrigins={state.linkOrigins}
           elementFrames={state.elementFrames}
           boardId={boardId ?? undefined}
           onTrigger={tellEmbeddingPage}

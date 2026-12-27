@@ -33,6 +33,7 @@ export function BoardEditorPage({ workspaceId, userId }: { workspaceId: string; 
   const [document, setDocument] = useState<Board | null>(null);
   // The origins this installation lets a board's elements load from, as the server says with the board.
   const [elementOrigins, setElementOrigins] = useState<readonly string[]>([]);
+  const [linkOrigins, setLinkOrigins] = useState<readonly string[] | undefined>();
   // Where the board's script elements' frames are served: the server says when each definition has an origin of its own.
   const [elementFrames, setElementFrames] = useState<string | undefined>();
   const [boardName, setBoardName] = useState('');
@@ -79,6 +80,7 @@ export function BoardEditorPage({ workspaceId, userId }: { workspaceId: string; 
         setMediaOrigins(board.mediaOrigins ?? ['self']);
         setDocument(board.document);
         setElementOrigins(board.elementOrigins ?? []);
+        setLinkOrigins(board.linkOrigins);
         setElementFrames(board.elementFrames);
         revision.current = board.revision;
         setBoardName(board.name);
@@ -305,6 +307,7 @@ export function BoardEditorPage({ workspaceId, userId }: { workspaceId: string; 
           boardId={boardId}
           onNavigate={handleNavigate}
           elementOrigins={elementOrigins}
+          linkOrigins={linkOrigins}
           elementFrames={elementFramesAt}
         />
       </div>

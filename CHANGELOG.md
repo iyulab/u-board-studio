@@ -12,6 +12,10 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+### Added
+
+- `UBOARD_LINK_ORIGINS` lists the sites a click on a board may open, in the console, the editor and a share link alike ([self-hosting](docs/self-hosting.md)). Unset, nothing changes: a link opens at any `https://` address its author wrote.
+
 ## [0.35.0] - 2026-12-27
 
 ### Added

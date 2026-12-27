@@ -13,6 +13,7 @@ import { workspaceCreationFromEnv } from './workspace-creation.js';
 import { auditRetentionDaysFromEnv, scheduleAuditPurge } from './audit-retention.js';
 import { connectorAddressesFromEnv, createConnectorFetch } from './connector-network.js';
 import { elementFrameOriginFromEnv, elementOriginsFromEnv } from './element-frame.js';
+import { linkOriginsFromEnv } from './link-origins.js';
 import { mediaOriginsFromEnv } from './media-origins.js';
 import { exitOnStopSignal } from './shutdown.js';
 import { secretBox, SecretUnreadableError } from './secret-box.js';
@@ -80,6 +81,9 @@ const elementOrigins = elementOriginsFromEnv(process.env.UBOARD_ELEMENT_ORIGINS)
 // The origins the widgets and the background of a board may load media from: the page's own unless the operator lists more.
 const mediaOrigins = mediaOriginsFromEnv(process.env.UBOARD_MEDIA_ORIGINS);
 
+// The origins a link of a board may open: unset, any https origin a board's author wrote.
+const linkOrigins = linkOriginsFromEnv(process.env.UBOARD_LINK_ORIGINS);
+
 // Where each script element definition's frames are served from an origin of its own: unset, the server's own.
 const elementFrameOrigin = elementFrameOriginFromEnv(process.env.UBOARD_ELEMENT_FRAME_ORIGIN);
 if (elementFrameOrigin && !publicUrl) {
@@ -133,6 +137,7 @@ const app = createApp({
   webApps,
   elementOrigins,
   mediaOrigins,
+  linkOrigins,
   elementFrameOrigin,
 });
 

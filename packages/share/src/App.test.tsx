@@ -10,7 +10,7 @@ vi.mock('@iyulab/u-board/viewer', async () => {
   return {
     ...actual,
     ViewerPage: (props: any) => (
-      <div data-testid="viewer-page" data-adapter-ids={props.adapters.map((a: any) => a.id).join(',')} data-attributions={JSON.stringify(props.adapters.map((a: any) => a.attribution ?? null))} data-samples={JSON.stringify(props.adapters.map((a: any) => a.sample === true))} data-attribution-shown={String(props.attribution !== false)} data-label={props.ariaLabel} data-poll={props.pollIntervalMs} data-server-clock={String(props.clock === apiClock.now)}>
+      <div data-testid="viewer-page" data-adapter-ids={props.adapters.map((a: any) => a.id).join(',')} data-attributions={JSON.stringify(props.adapters.map((a: any) => a.attribution ?? null))} data-samples={JSON.stringify(props.adapters.map((a: any) => a.sample === true))} data-attribution-shown={String(props.attribution !== false)} data-label={props.ariaLabel} data-link-origins={JSON.stringify(props.linkOrigins ?? null)} data-poll={props.pollIntervalMs} data-server-clock={String(props.clock === apiClock.now)}>
         {props.document.background ? 'rendered' : ''}
         <span data-testid="node-ids">{props.document.nodes.map((n: any) => n.id).join(',')}</span>
         <button type="button" onClick={() => props.adapters[0]?.resolve({ path: '/x' })}>
@@ -64,6 +64,16 @@ describe('App', () => {
     (fetch as any).mockResolvedValueOnce({ ok: true, headers: new Headers(), json: async () => ({ name: 'A', document: BOARD, picture, connectorIds: [] }) });
     render(<App />);
     expect(await screen.findByTestId('node-ids')).toHaveTextContent('pump/P1,pump/P2');
+  });
+
+  it('hands the viewer the sites a link may open, as the server lists them — and none when it lists none', async () => {
+    for (const linkOrigins of [['https://records.example.com'], undefined]) {
+      setLocation('?board=b1&token=tok');
+      (fetch as any).mockResolvedValueOnce({ ok: true, headers: new Headers(), json: async () => ({ name: 'A', document: BOARD, picture: DOC, connectorIds: [], linkOrigins }) });
+      const page = render(<App />);
+      expect(await screen.findByTestId('viewer-page')).toHaveAttribute('data-link-origins', JSON.stringify(linkOrigins ?? null));
+      page.unmount();
+    }
   });
 
   describe('a trigger that asks for another board', () => {

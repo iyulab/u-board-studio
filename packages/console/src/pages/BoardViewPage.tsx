@@ -11,6 +11,7 @@ type Shown = {
   name: string;
   board: Board;
   elementOrigins: readonly string[];
+  linkOrigins?: readonly string[];
   elementFrames: string | undefined;
 };
 
@@ -46,6 +47,7 @@ export function BoardViewPage({ workspaceId }: { workspaceId: string }) {
           name: board.name,
           board: board.document,
           elementOrigins: board.elementOrigins ?? [],
+          linkOrigins: board.linkOrigins,
           elementFrames: board.elementFrames,
         });
       })
@@ -122,6 +124,7 @@ export function BoardViewPage({ workspaceId }: { workspaceId: string }) {
             labels={KO_LABELS}
             clock={apiClock.now}
             elementOrigins={shown.elementOrigins}
+            linkOrigins={shown.linkOrigins}
             elementFrames={elementFrames}
             boardId={boardId}
             onNavigate={({ board, variables: handed }) => {
