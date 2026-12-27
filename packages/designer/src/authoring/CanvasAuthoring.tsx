@@ -74,6 +74,8 @@ export function CanvasAuthoring({
         qualityText: labels.qualityText,
         now: resolved.now,
         locale: labels.locale,
+        // A part left out while its data is empty is still a part to edit.
+        showHidden: mode === 'edit',
         ...(mode === 'view' && { activatable, onNodeActivate: activate, onElementEvent: elementEvent }),
       }),
     [resolved, labels, mode, activatable, activate, elementEvent]

@@ -153,6 +153,7 @@ export function GridAuthoring({ doc, updateDoc, mode, onModeChange, documentActi
                 locale={labels.locale}
                 labels={labels}
                 canvasControls={false}
+                showHidden
                 renderCell={(item, frame, index) => {
                   const name = isCanvasItem(item) ? labels.canvasCell : widgetTypeName(item.widget.type, labels.locale);
                   const picked = item.id === selectedId;

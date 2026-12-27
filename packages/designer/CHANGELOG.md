@@ -12,7 +12,8 @@ All notable changes to this package are documented here. The format follows
 
 ### Changed
 
-- Follows `@iyulab/u-board` `^0.51.1` and `@iyulab/u-widgets` `^0.56.0`. The labels gain `triggerSetVariable`, `triggerVariable` and `triggerVariableValue`.
+- A part left out while its list is empty (`empty: false`) stays in Edit, where it is set; View leaves it out, as a viewer sees it.
+- Follows `@iyulab/u-board` `^0.52.0` and `@iyulab/u-widgets` `^0.56.0`. The labels gain `triggerSetVariable`, `triggerVariable` and `triggerVariableValue`.
 
 ### Fixed
 

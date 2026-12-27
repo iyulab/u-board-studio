@@ -15,6 +15,9 @@ do when upgrading. Each release's notes carry its section.
 ### Added
 
 - A data read takes an answer keyed by names as a list (`members`), one item per name.
+- A field says how long its value may stay the same (`unchanged`): past that it is marked, when the source says since when it has been.
+- A part is left out while the list it reads is empty (`empty: false`); the editor keeps showing it.
+- A list inside a picked item can be read by a part of its own, a row of a table can be clicked, and a chart's reference line can take its value from the data.
 
 ### Changed
 

@@ -243,6 +243,23 @@ describe('BoardAuthoring — a trigger on open in View', () => {
     scrolled.length = 0;
   });
 
+  it('keeps a part left out while its list is empty there to edit, and leaves it out in View as a viewer sees it', async () => {
+    const quiet: Board = {
+      ...board,
+      parts: { ...board.parts, alarms: { as: 'table', of: 'pumps', show: ['flow'], empty: false } },
+      layout: { kind: 'grid', items: ['head', 'alarms'] },
+    };
+    const resolve = vi.fn(async () => ({ value: [], quality: 'live' as const }));
+    const { container } = render(<BoardAuthoring initialBoard={quiet} adapters={[{ id: 'plant', resolve }]} />);
+    const shown = () => [...container.querySelectorAll<HTMLElement>('[data-item-id]')].map(item => item.dataset.itemId);
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    await waitFor(() => expect(shown()).toEqual(['head', 'alarms']));
+    fireEvent.click(screen.getByRole('button', { name: 'View' }));
+    await waitFor(() => expect(shown()).toEqual(['head']));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await waitFor(() => expect(shown()).toEqual(['head', 'alarms']));
+  });
+
   it('brings the part it points at into view as the board is first shown, and again each time View is entered', async () => {
     Element.prototype.scrollIntoView = function (this: Element) {
       scrolled.push(this);

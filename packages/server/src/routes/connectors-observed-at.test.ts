@@ -69,6 +69,15 @@ describe('a binding that names where the source says when it observed the value'
     expect(console.warn).toHaveBeenLastCalledWith(expect.stringContaining('check the reference\'s timeZone'));
   });
 
+  it('passes on when the source says the value last changed, beside when it was observed', async () => {
+    const resolve = await setup();
+    vi.spyOn(Date, 'now').mockReturnValue(NOW);
+    answer = async () => json({ rows: [{ station: 'north', level: 36, measuredAt: '202610092300', changedAt: '202610091800' }] });
+    expect((await resolve({ ...north, unchangedSincePath: '/changedAt' })).body).toEqual({
+      value: 36, quality: 'live', observedAt: '2026-10-09T14:00:00.000Z', unchangedSince: '2026-10-09T09:00:00.000Z',
+    });
+  });
+
   it('says the binding’s address is wrong when the response has no such field', async () => {
     const resolve = await setup();
     expect((await resolve({ ...north, observedAtPath: '/updatedAt' })).body).toMatchObject({ quality: 'disconnected', reason: 'address' });
