@@ -16,8 +16,11 @@ export interface TriggersEditorProps {
   parts: readonly string[];
   /** The state names a part's states give — offered for «enters», «leaves» and «only when». */
   stateNamesOf: (part: string) => readonly string[];
-  /** The board's variables a click may give a value, each with the values it lists, if it lists them. None: the action is not offered. */
+  /** The board's variables a press may give a value, each with the values it lists, if it lists them. None: the action is not offered. */
   variables?: Readonly<Record<string, readonly string[] | undefined>>;
+  /** Whether an event of the part's element is a person's press — one a template draws, not a script's code. Only such an event, like a click,
+   *  gives a variable a value. */
+  pressedIn?: (part: string) => boolean;
   /** How a part is named to the author; its id when left out. */
   nameOf?: (part: string) => string;
   /** The `each` part an item node belongs to — a trigger may then be for every item of it. */
@@ -58,7 +61,7 @@ function draftOf(trigger: Trigger, group?: string): Draft {
 
 /** What is wrong with a draft — `incomplete` (a field left empty or too long), `link` (a link a board may not open) —
  *  or the trigger it describes. The same rules saving checks, so the editor never writes what would be refused. */
-function triggerOf(draft: Draft, node: string | undefined): { problem: 'incomplete' | 'link' } | { trigger: Trigger } {
+function triggerOf(draft: Draft, node: string | undefined, chooses: boolean): { problem: 'incomplete' | 'link' } | { trigger: Trigger } {
   const name = (text: string) => text.length >= 1 && text.length <= 64;
   const { event, name: eventName, state } = draft.on;
   let on: TriggerEvent;
@@ -91,8 +94,8 @@ function triggerOf(draft: Draft, node: string | undefined): { problem: 'incomple
       actions.push({ action, name: text });
     } else if (action === 'focus') actions.push({ action, node: text });
     else if (action === 'set-variable') {
-      // Only a click chooses a value: the action goes with no other event.
-      if (!variable || on.event !== 'click') return { problem: 'incomplete' };
+      // Only a person's press chooses a value: the action goes with no other event.
+      if (!variable || !chooses) return { problem: 'incomplete' };
       actions.push({ action, variable, value: text });
     } else {
       if (text.length > 100) return { problem: 'incomplete' };
@@ -107,7 +110,7 @@ function triggerOf(draft: Draft, node: string | undefined): { problem: 'incomple
  * entered or left — or, without a part, when the board opens. Each trigger is written as soon as it is complete and
  * one a board may hold; until then the form says what is missing, and the document keeps what it had.
  */
-export function TriggersEditor({ node, triggers, parts, stateNamesOf, variables, nameOf, eachOf, onAdd, onReplace, onRemove, labels }: TriggersEditorProps) {
+export function TriggersEditor({ node, triggers, parts, stateNamesOf, variables, pressedIn, nameOf, eachOf, onAdd, onReplace, onRemove, labels }: TriggersEditorProps) {
   const group = node === undefined ? undefined : eachOf?.(node);
   const shown = (triggers ?? []).flatMap((trigger, index) =>
     node === undefined
@@ -127,7 +130,7 @@ export function TriggersEditor({ node, triggers, parts, stateNamesOf, variables,
           n={n + 1}
           current={trigger}
           fresh={fresh}
-          {...{ node, group, parts, stateNamesOf, variables, nameOf, labels }}
+          {...{ node, group, parts, stateNamesOf, variables, pressedIn, nameOf, labels }}
           onWrite={next => onReplace(index, next)}
           onRemove={() => onRemove(index)}
         />
@@ -138,7 +141,7 @@ export function TriggersEditor({ node, triggers, parts, stateNamesOf, variables,
           n={shown.length + 1}
           current={undefined}
           fresh={fresh}
-          {...{ node, group, parts, stateNamesOf, variables, nameOf, labels }}
+          {...{ node, group, parts, stateNamesOf, variables, pressedIn, nameOf, labels }}
           onWrite={next => {
             onAdd(next);
             setAdding(false);
@@ -155,7 +158,7 @@ export function TriggersEditor({ node, triggers, parts, stateNamesOf, variables,
   );
 }
 
-/** A new action of a kind, its fields empty — but for the variable a click sets, which starts at the board's first. */
+/** A new action of a kind, its fields empty — but for the variable a press sets, which starts at the board's first. */
 const actionOf = (action: TriggerAction['action'], variables: NonNullable<TriggersEditorProps['variables']>): Draft['do'][number] => ({
   action,
   value: '',
@@ -171,6 +174,7 @@ function TriggerRow({
   parts,
   stateNamesOf,
   variables = {},
+  pressedIn,
   nameOf,
   labels,
   onWrite,
@@ -187,6 +191,7 @@ function TriggerRow({
   parts: readonly string[];
   stateNamesOf: (part: string) => readonly string[];
   variables?: TriggersEditorProps['variables'];
+  pressedIn?: TriggersEditorProps['pressedIn'];
   nameOf?: (part: string) => string;
   labels: DesignerLabels;
   onWrite: (trigger: Trigger) => void;
@@ -204,10 +209,11 @@ function TriggerRow({
   const statesId = useId();
   /** The node the trigger is about: the one being edited, or — for every item — the part they belong to. */
   const target = (d: Draft) => (d.every && group !== undefined ? group : node);
-  const result = triggerOf(draft, target(draft));
+  const chooses = (d: Draft) => d.on.event === 'click' || (d.on.event === 'element' && node !== undefined && !!pressedIn?.(node));
+  const result = triggerOf(draft, target(draft), chooses(draft));
   const change = (next: Draft) => {
     setDraft(next);
-    const made = triggerOf(next, target(next));
+    const made = triggerOf(next, target(next), chooses(next));
     if ('trigger' in made) {
       setWritten(made.trigger);
       onWrite(made.trigger);
@@ -298,7 +304,7 @@ function TriggerRow({
                 <option value="focus">{labels.triggerFocus}</option>
                 <option value="emit">{labels.triggerEmit}</option>
                 <option value="go-to-board">{labels.triggerGoToBoard}</option>
-                {(action.action === 'set-variable' || (draft.on.event === 'click' && Object.keys(variables).length > 0)) && <option value="set-variable">{labels.triggerSetVariable}</option>}
+                {(action.action === 'set-variable' || (chooses(draft) && Object.keys(variables).length > 0)) && <option value="set-variable">{labels.triggerSetVariable}</option>}
               </select>
             </label>
             {action.action === 'set-variable' && (
@@ -331,7 +337,7 @@ function TriggerRow({
                 <input
                   value={action.value}
                   onChange={e => setAction({ ...action, value: e.target.value })}
-                  placeholder={action.action === 'open-link' ? 'https://example.com/asset/{{part}}' : action.action === 'emit' ? 'details' : action.action === 'set-variable' ? '{{key}}' : ''}
+                  placeholder={action.action === 'open-link' ? 'https://example.com/asset/{{part}}' : action.action === 'emit' ? 'details' : action.action === 'set-variable' ? (draft.on.event === 'element' ? '{{event.value}}' : '{{key}}') : ''}
                   list={action.action === 'set-variable' && variables[action.variable ?? ''] ? `${valuesId}-${i}` : undefined}
                 />
               </label>

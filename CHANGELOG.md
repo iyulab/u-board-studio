@@ -12,6 +12,14 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-28
+
+### Added
+
+- `"scroll": "y"` on a grid item that holds a `canvas`: the canvas is as wide as its cell and scrolls, instead of being fitted whole, so a long list laid out on it stays readable. `"fixed"` keeps its heading or time scale in place.
+- A row an element's template repeats can be chosen: `data-ub-value` beside `data-ub-event` says which row it is, and a trigger reads it as `{{event.value}}` and may set a variable with it. The row chosen is marked.
+- The editor offers setting a variable for such an event of a template element, as it does for a click.
+
 ## [0.39.0] - 2026-12-28
 
 ### Added

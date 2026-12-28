@@ -23,6 +23,10 @@ export function boardTriggerEditing(board: Board, parts: readonly string[], edit
     eachOf: node => (node.includes('/') && board.parts[node.split('/')[0]!]?.each !== undefined ? node.split('/')[0] : undefined),
     stateNamesOf: () => statuses,
     variables: Object.fromEntries(Object.entries(board.variables ?? {}).map(([name, { options }]) => [name, Array.isArray(options) ? options : undefined])),
+    pressedIn: node => {
+      const element = board.parts[node]?.element ?? board.parts[node.split('/')[0]!]?.element;
+      return typeof element === 'string' && board.elements?.[element]?.template !== undefined;
+    },
     onAdd: trigger => write(triggers => [...triggers, written(trigger)]),
     onReplace: (index, trigger) => write(triggers => triggers.map((t, i) => (i === index ? written(trigger, t) : t))),
     onRemove: index => write(triggers => triggers.filter((_, i) => i !== index)),

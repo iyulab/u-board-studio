@@ -1,6 +1,6 @@
 import { DEFAULT_DESIGNER_LABELS as L } from '../labels.js';
 import { useState } from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import { TriggersEditor, triggerEditing } from './TriggersEditor';
@@ -15,11 +15,11 @@ const board = (): GridView => ({
 });
 
 /** The editor over a board it edits, as an editor holds it; the board as written is shown for the test to read. */
-function Harness({ node, initial = board(), variables }: { node?: string; initial?: GridView; variables?: Record<string, readonly string[] | undefined> }) {
+function Harness({ node, initial = board(), variables, pressedIn }: { node?: string; initial?: GridView; variables?: Record<string, readonly string[] | undefined>; pressedIn?: (part: string) => boolean }) {
   const [doc, setDoc] = useState(initial);
   return (
     <>
-      <TriggersEditor node={node} {...triggerEditing(doc, update => setDoc(update))} variables={variables} labels={L} />
+      <TriggersEditor node={node} {...triggerEditing(doc, update => setDoc(update))} variables={variables} pressedIn={pressedIn} labels={L} />
       <output>{JSON.stringify(doc.triggers ?? [])}</output>
     </>
   );
@@ -39,7 +39,7 @@ describe('TriggersEditor on a part', () => {
     expect(written(container)).toEqual([{ on: { event: 'click', node: 'pump' }, do: [{ action: 'emit', name: 'pump-details' }] }]);
   });
 
-  it('writes a click that chooses a value of a variable, and offers it on a click only', () => {
+  it('writes a click that chooses a value of a variable, and does not take it with a state', () => {
     const { container } = render(<Harness node="pump" variables={{ line: ['L1', 'L2'], day: undefined }} />);
     fireEvent.click(screen.getByRole('button', { name: L.addTrigger }));
     fireEvent.change(screen.getByLabelText(L.triggerAction.replace('{n}', '1')), { target: { value: 'set-variable' } });
@@ -52,6 +52,23 @@ describe('TriggersEditor on a part', () => {
     expect(written(container)).toHaveLength(1);
     expect(written(container)[0].on.event).toBe('click');
     expect(screen.getByText(L.triggerIncomplete)).toBeInTheDocument();
+  });
+
+  it('writes a press on a region of a template that chooses a value, and not an event of a script', () => {
+    const start = (template: boolean) => {
+      const { container } = render(<Harness node="pump" variables={{ line: undefined }} pressedIn={() => template} />);
+      fireEvent.click(screen.getByRole('button', { name: L.addTrigger }));
+      fireEvent.change(screen.getByLabelText(L.triggerEvent), { target: { value: 'element' } });
+      fireEvent.change(screen.getByLabelText(L.triggerEventName), { target: { value: 'pick' } });
+      return container;
+    };
+    const container = start(true);
+    fireEvent.change(screen.getByLabelText(L.triggerAction.replace('{n}', '1')), { target: { value: 'set-variable' } });
+    fireEvent.change(screen.getByLabelText(L.triggerVariableValue.replace('{n}', '1')), { target: { value: '{{event.value}}' } });
+    expect(written(container)).toEqual([{ on: { event: 'element', node: 'pump', name: 'pick' }, do: [{ action: 'set-variable', variable: 'line', value: '{{event.value}}' }] }]);
+    cleanup();
+    start(false);
+    expect(screen.queryByRole('option', { name: L.triggerSetVariable })).not.toBeInTheDocument();
   });
 
   it('does not offer a value to choose on a board without variables', () => {
