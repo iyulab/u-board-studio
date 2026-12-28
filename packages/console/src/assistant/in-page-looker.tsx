@@ -73,10 +73,10 @@ export class InPageLooker implements Looker {
   }
 }
 
-/** Resolves once the viewer has drawn its surface in `stage`. */
+/** Resolves once the viewer has drawn the board in `stage` with every value: while its sources are read, the surface is `aria-busy`. */
 async function drawn(stage: HTMLElement): Promise<void> {
   const until = Date.now() + DRAWN_TIMEOUT_MS;
-  while (!stage.querySelector('.ub-viewer__surface')) {
+  while (!stage.querySelector('.ub-viewer__surface:not([aria-busy])')) {
     if (Date.now() > until) throw new Error('the board did not draw within 20 s');
     await new Promise(resolve => setTimeout(resolve, 100));
   }

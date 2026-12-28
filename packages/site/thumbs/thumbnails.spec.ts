@@ -38,6 +38,8 @@ for (const pack of wanted) {
     await page.goto(`/gallery/${pack.id}/`, { waitUntil: 'domcontentloaded' });
     const surface = page.locator('.ub-viewer__surface');
     await expect(surface.locator('[data-node-id], [data-item-id]').first()).toBeAttached({ timeout: 30_000 });
+    // A board stands in its place before its values are in, and says so with `aria-busy`.
+    await expect(surface).not.toHaveAttribute('aria-busy', { timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     // Charts draw themselves in; let them finish.
     await page.waitForTimeout(1500);
