@@ -7,13 +7,6 @@
       "minor": 6,
       "reason": "Kept on purpose at the last line that is PostgreSQL 18: it only reads the data directory of an installation from 0.34.0 or before, to carry it across to the current engine (packages/server/src/embedded-database.ts). It is never raised; it goes away with that step, once installations that old are no longer upgraded directly",
       "reviewBy": "2027-06-30"
-    },
-    {
-      "package": "@iyulab/u-widgets",
-      "major": 0,
-      "minor": 57,
-      "reason": "Taken with the next @iyulab/u-board, which still asks for ^0.56.0: raising it here first would load two copies of the widget library in one page, and only one of them can define its elements",
-      "reviewBy": "2027-01-04"
     }
   ]
 }

@@ -12,6 +12,17 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+### Changed
+
+- Five colours of a chart's light palette are darker, each 3:1 against a white page. A board that names its colours, and one with a dark skin, is unchanged.
+
+### Fixed
+
+- A stacked bar with `showLabel` writes a value only where its segment has the room; a segment of zero wrote `0` over its neighbour's edge. The tooltip still has every value.
+- The figures `lastValue` writes on lines that end close together stand apart. They were written over each other.
+- The time axis of a `chart.gantt` names its months in the board's language. They were English on every page.
+- A printed chart is whole and in the light colours. It kept its width on the screen, and its right part fell off the paper.
+
 ## [0.37.0] - 2026-12-28
 
 ### Added
