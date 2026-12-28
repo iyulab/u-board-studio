@@ -1,4 +1,5 @@
 import type { ResolvedBinding } from '@iyulab/u-board';
+import { READINGS_ACCEPT, readingsOf } from './answer-lines.js';
 import { serverClock } from '@iyulab/u-board';
 import type { Board } from '@iyulab/u-board/domain';
 import type { ViewDocument, ViewKind, HttpRef } from '@iyulab/u-board/picture';
@@ -46,7 +47,7 @@ async function fetchWithRetry(url: string, init: RequestInit): Promise<Response>
 }
 
 // Every API route lives under `/api` on this app's own origin: the server serves the console.
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function send(path: string, init?: RequestInit): Promise<Response> {
   const res = await fetchWithRetry(`/api${path}`, {
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
@@ -56,6 +57,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const body = await res.json().catch(() => ({ code: 'UNKNOWN_ERROR' }));
     throw new ApiError(body.code ?? 'UNKNOWN_ERROR', res.status, body);
   }
+  return res;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await send(path, init);
   if (res.status === 204) return undefined as T;
   return res.json();
 }
@@ -357,13 +363,14 @@ export function deleteConnector(workspaceId: string, connectorId: string) {
   return request<void>(`/workspaces/${workspaceId}/connectors/${connectorId}`, { method: 'DELETE' });
 }
 
-/** Several reads of one data source, answered in the order they are asked. */
-export async function resolveConnector(workspaceId: string, connectorId: string, refs: HttpRef[]): Promise<ResolvedBinding[]> {
-  const { results } = await request<{ results: ResolvedBinding[] }>(
-    `/workspaces/${workspaceId}/connectors/${connectorId}/resolve`,
-    { method: 'POST', body: JSON.stringify({ refs }) }
-  );
-  return results;
+/** Several reads of one data source: a promise each, in the order they are asked, settled as its answer comes. */
+export function resolveConnector(workspaceId: string, connectorId: string, refs: HttpRef[]): Promise<ResolvedBinding>[] {
+  const sent = send(`/workspaces/${workspaceId}/connectors/${connectorId}/resolve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: READINGS_ACCEPT },
+    body: JSON.stringify({ refs }),
+  });
+  return readingsOf<ResolvedBinding>(sent, refs.length).readings;
 }
 
 export interface ShareTokenSummary {

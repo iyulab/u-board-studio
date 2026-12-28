@@ -56,8 +56,11 @@ test('a shared board with many bindings loads in one batch request', async ({ pa
     await sharePage.goto(`http://localhost:5176/?board=${board.id}&token=${token}`);
     const batch = await batchResponse;
     expect(batch.status()).toBe(200);
-    const { results } = await batch.json();
-    expect(results).toHaveLength(BINDINGS + 1);
+    // A line for the board's revision, then one per reading, each as it comes.
+    const [head, ...answers] = (await batch.text()).trim().split('\n').map(line => JSON.parse(line));
+    expect(head).toEqual({ revision: expect.any(Number) });
+    expect(answers).toHaveLength(BINDINGS + 1);
+    const results = answers.sort((a, b) => a.index - b.index).map(a => a.result);
     expect(results.slice(0, BINDINGS).every((r: { quality: string }) => r.quality === 'live')).toBe(true);
     expect(results[1]).toEqual({ value: 'Fault', quality: 'live', observedAt: expect.any(String) });
     expect(results[BINDINGS]).toEqual({ quality: 'disconnected', reason: 'address' });

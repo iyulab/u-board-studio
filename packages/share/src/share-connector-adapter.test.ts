@@ -41,7 +41,7 @@ describe('ShareConnectorAdapter', () => {
       '/api/share/boards/b1/resolve',
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer tok' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson, application/json;q=0.9', Authorization: 'Bearer tok' },
         body: JSON.stringify({ bindings: [
           { connectorId: 'c1', ref: { path: '/status', valuePath: 'status' } },
           { connectorId: 'c1', ref: { path: '/temp' } },
@@ -64,6 +64,26 @@ describe('ShareConnectorAdapter', () => {
       { connectorId: 'c1', ref: { path: '/status', valuePath: 'status' } },
       { connectorId: 'c1', ref: { path: '/count' } },
     ]);
+  });
+
+  it('answers each binding as its line arrives, before the slowest one, and those the answer broke off without as failed', async () => {
+    let feed!: ReadableStreamDefaultController<Uint8Array>;
+    const lines = (text: string) => feed.enqueue(new TextEncoder().encode(text));
+    (fetch as any).mockResolvedValueOnce(new Response(new ReadableStream({ start: c => { feed = c; } }), { headers: { 'content-type': 'application/x-ndjson' } }));
+    const revisions: number[] = [];
+    const adapter = new ShareConnectorAdapter(new ShareResolveBatcher('b1', 'tok', { onRevision: r => revisions.push(r) }), 'c1');
+    const [slow, quick, never] = ['/slow', '/quick', '/never'].map(path => adapter.resolve({ path }));
+    never!.catch(() => {});
+    await vi.waitFor(() => expect(feed).toBeDefined());
+    // Cut in the middle of a line, as a network does.
+    lines('{"revision":7}\n{"index":1,"result":{"value":"펌');
+    lines('프","quality":"live"}}\n');
+    await expect(quick).resolves.toEqual({ value: '펌프', quality: 'live' });
+    expect(revisions).toEqual([7]);
+    lines('{"index":0,"result":{"value":2,"quality":"live"}}\n');
+    await expect(slow).resolves.toEqual({ value: 2, quality: 'live' });
+    feed.close();
+    await expect(never).rejects.toThrow('ended before');
   });
 
   it('sends a later turn as its own request', async () => {

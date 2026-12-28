@@ -13,6 +13,7 @@ import type { ResolveState } from '../resolve-connector.js';
 import { DISCONNECTED, MAX_BATCH_BINDINGS, upstreamReader as readerFor, type UpstreamReader } from '../upstream-reader.js';
 import type { ResolvedBinding } from '@iyulab/u-board/domain';
 import type { Connector } from '../db/connectors.js';
+import { answerReadings } from '../answer-lines.js';
 import { elementFramesAddress } from '../element-frame.js';
 import { mediaOriginsOf } from '../media-origins.js';
 import { drawBoard, pictureOf, variablesOf } from '@iyulab/u-board/domain';
@@ -204,7 +205,7 @@ export function createShareRouter(config: AppConfig, resolveState: ResolveState)
     async (connectorId: string, ref: unknown): Promise<ResolvedBinding> =>
       isDeclaredBinding(document, connectorId, ref) ? read(connectorId, ref) : DISCONNECTED;
 
-  /** Resolves many of a board's bindings in one request, answering in request order — the only
+  /** Resolves many of a board's bindings in one request, answered at once or each as it comes (`answerReadings`) — the only
    * resolve route a share link has. The viewer sends every binding it renders here at once, so
    * opening a board costs the same number of requests however many bindings it has, against an edge
    * rate limit that counts every request. Each entry must be a valid ref that this board's document
@@ -233,12 +234,10 @@ export function createShareRouter(config: AppConfig, resolveState: ResolveState)
     const upstream = upstreamReader(token.workspaceId);
     const asked = askedVariables(req.body?.variables, new Set(Object.keys(variablesOf(board.document))));
     const read = bindingReader(upstream, await pictureOf(board.document, upstream, { variables: asked }));
-    const results = await Promise.all(
-      (bindings as { connectorId: string; ref?: unknown }[]).map(({ connectorId, ref }) => read(connectorId, ref))
-    );
     // The board's revision rides along, so an open viewer learns its document was saved again since it
     // was read — and reads it again — without a request of its own.
-    res.status(200).json({ results, revision: board.revision });
+    const reads = (bindings as { connectorId: string; ref?: unknown }[]).map(({ connectorId, ref }) => read(connectorId, ref));
+    await answerReadings(req, res, reads, { revision: board.revision });
   });
 
   /** The board’s state now (`BoardState`): every binding the board declares read once, through the same gate and the

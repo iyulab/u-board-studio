@@ -25,6 +25,7 @@ import { type Attribution } from '@iyulab/u-board/domain';
 import { isSourceErrorField, type SourceErrorField } from '@iyulab/u-board/picture';
 import { isValidRef, buildResolveTarget, readSource, staticTarget, testConnector, forgetConnector, describeDescriptionFailure, type ResolveState } from '../resolve-connector.js';
 import { DISCONNECTED, MAX_BATCH_BINDINGS } from '../upstream-reader.js';
+import { answerReadings } from '../answer-lines.js';
 import { catalogFor } from '../source-catalog/service.js';
 
 const OAUTH = 'oauth2-client-credentials';
@@ -490,15 +491,15 @@ export function createConnectorsRouter(config: AppConfig, resolveState: ResolveS
       return;
     }
     // The console sends every read of a board on this data source at once: a request each would fill the browser's few
-    // connections while a source is slow, and hold up everything else the page asks for. The answers are in request
-    // order; a ref that is not one reads `disconnected` rather than failing the reads beside it.
+    // connections while a source is slow, and hold up everything else the page asks for. It takes each answer as it comes
+    // (`answerReadings`); a ref that is not one reads `disconnected` rather than failing the reads beside it.
     const refs: unknown = req.body?.refs;
     if (refs !== undefined) {
       if (!Array.isArray(refs) || refs.length > MAX_BATCH_BINDINGS) {
         res.status(400).json({ code: 'INVALID_INPUT' });
         return;
       }
-      res.status(200).json({ results: await Promise.all(refs.map(ref => readSource(connector, ref, resolveState) ?? DISCONNECTED)) });
+      await answerReadings(req, res, refs.map(async ref => (await readSource(connector, ref, resolveState)) ?? DISCONNECTED));
       return;
     }
     const read = readSource(connector, req.body?.ref, resolveState);

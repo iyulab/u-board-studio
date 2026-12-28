@@ -1,4 +1,5 @@
 import type { Adapter, Attribution, ResolvedBinding } from '@iyulab/u-board/viewer';
+import { READINGS_ACCEPT, readingsOf } from './answer-lines.js';
 import { API_BASE, fetchWithRetry } from './api-base.js';
 
 /** Mirrors the server's cap on one batch request. */
@@ -16,13 +17,19 @@ function refusalReason(status: number): ResolvedBinding['reason'] {
   return undefined;
 }
 
+/** The server turned the whole request down. */
+class Refused extends Error {
+  constructor(readonly status: number) { super(`refused with ${status}`); }
+}
+
 type Pending = { connectorId: string; ref: unknown; settle: (result: Promise<ResolvedBinding>) => void };
 
 /** Collects every resolve a board's render asks for in the same turn and sends them as one request
  * to the server's public batch endpoint. A render resolves all of a document's bindings at once,
  * so without this a board costs one request per binding — against an edge rate limit that counts
  * each one, a board with enough bindings could not load in full. One instance per board, shared by
- * all of that board's connector adapters, so bindings on different connectors travel together. */
+ * all of that board's connector adapters, so bindings on different connectors travel together. Each
+ * is answered as its own source answers: a slow one holds back only what reads it. */
 export class ShareResolveBatcher {
   private pending: Pending[] = [];
 
@@ -58,31 +65,32 @@ export class ShareResolveBatcher {
       const chunk = groups.slice(i, i + MAX_BATCH_BINDINGS);
       const sent = this.send(chunk.map(([{ connectorId, ref }]) => ({ connectorId, ref })));
       chunk.forEach((group, index) => {
-        const result = sent.then(results => results[index] ?? DISCONNECTED);
-        for (const { settle } of group) settle(result);
+        for (const { settle } of group) settle(sent[index]!);
       });
     }
   }
 
-  /** Rejects only when the request itself cannot be made (network failure), which `resolveWidget`
-   * reports as `disconnected` for every binding in the request. */
-  private async send(bindings: { connectorId: string; ref: unknown }[]): Promise<ResolvedBinding[]> {
-    const res = await fetchWithRetry(
+  /** One promise per binding. They reject only when the request itself cannot be made or its answer breaks off (network
+   * failure), which `resolveWidget` reports as `disconnected` for every binding not answered by then. */
+  private send(bindings: { connectorId: string; ref: unknown }[]): Promise<ResolvedBinding>[] {
+    const sent = fetchWithRetry(
       `${API_BASE}/share/boards/${this.boardId}/resolve`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.token}` },
+        headers: { 'Content-Type': 'application/json', Accept: READINGS_ACCEPT, Authorization: `Bearer ${this.token}` },
         body: JSON.stringify(Object.keys(this.variables).length > 0 ? { bindings, variables: this.variables } : { bindings }),
       }
     );
-    if (res.status === 410) this.handlers.onExpired?.();
-    if (!res.ok) {
-      const refused = { ...DISCONNECTED, reason: refusalReason(res.status) };
-      return bindings.map(() => refused);
-    }
-    const body = (await res.json()) as { results: ResolvedBinding[]; revision?: number };
-    if (typeof body.revision === 'number') this.handlers.onRevision?.(body.revision);
-    return body.results;
+    const answered = sent.then(res => {
+      if (res.status === 410) this.handlers.onExpired?.();
+      return res.ok ? res : Promise.reject(new Refused(res.status));
+    });
+    const { head, readings } = readingsOf<ResolvedBinding>(answered, bindings.length);
+    head.then(({ revision }) => { if (typeof revision === 'number') this.handlers.onRevision?.(revision); }, () => {});
+    return readings.map(reading => reading.catch((err: unknown) => {
+      if (err instanceof Refused) return { ...DISCONNECTED, reason: refusalReason(err.status) };
+      throw err;
+    }));
   }
 }
 

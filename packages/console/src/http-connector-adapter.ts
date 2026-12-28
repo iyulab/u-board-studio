@@ -12,7 +12,8 @@ type Pending = { ref: HttpRef; settle: (result: Promise<ResolvedBinding>) => voi
  *
  * The reads asked for in one turn travel as one request: drawing a board asks for all its values at once, and a browser
  * holds few connections to one server — with a request per value, a source slow to answer kept them all, and the board
- * list or a save waited behind it. One request per data source, so that a slow one holds up only its own values.
+ * list or a save waited behind it. One request per data source, and each value is taken as it comes, so that a slow answer
+ * holds up only what reads it.
  */
 export class HttpConnectorAdapter implements Adapter {
   private pending: Pending[] = [];
@@ -39,7 +40,7 @@ export class HttpConnectorAdapter implements Adapter {
       const chunk = groups.slice(i, i + MAX_REFS);
       const sent = resolveConnector(this.workspaceId, this.id, chunk.map(([first]) => first!.ref));
       chunk.forEach((group, index) => {
-        for (const { settle } of group) settle(sent.then(results => results[index]!));
+        for (const { settle } of group) settle(sent[index]!);
       });
     }
   }

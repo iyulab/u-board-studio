@@ -6,7 +6,10 @@ import type { AddressInfo } from 'node:net';
 // asks for all its values in one request, and the board list opens beside it.
 test('leaves a board whose data source does not answer, at once', async ({ page }) => {
   const READS = 12;
-  const source = createServer(() => {}); // takes every request and never answers
+  // Takes every request and never answers, but for one address.
+  const source = createServer((req, res) => {
+    if (req.url === '/quick') res.setHeader('content-type', 'application/json').end('{"v":41.5}');
+  });
   await new Promise<void>(resolve => source.listen(0, resolve));
   try {
     const signup = await page.request.post('/api/auth/signup', {
@@ -38,6 +41,26 @@ test('leaves a board whose data source does not answer, at once', async ({ page 
 
     await page.getByRole('link', { name: '◂ 보드 목록으로' }).click();
     await expect(page.getByRole('button', { name: '새 보드' })).toBeVisible({ timeout: 5000 });
+
+    // The same source has one answer ready: a board that reads it beside the silent one shows it, behind a share link and in the console.
+    const mixed = await (await page.request.post(`/api/workspaces/${workspaceId}/boards`, { data: { name: 'Mixed Board' } })).json();
+    const read = (path: string) => ({ from: connector.id, path, fields: { v: { at: '/v', label: path } } });
+    expect((await page.request.put(`/api/workspaces/${workspaceId}/boards/${mixed.id}`, {
+      data: {
+        document: {
+          data: { quick: read('/quick'), silent: read('/silent') },
+          parts: { quick: { as: 'stat', of: 'quick', show: 'v' }, silent: { as: 'stat', of: 'silent', show: 'v' } },
+          layout: { kind: 'grid', items: ['quick', 'silent'] },
+        },
+      },
+    })).ok()).toBe(true);
+    const { token } = await (await page.request.post(`/api/workspaces/${workspaceId}/boards/${mixed.id}/share-tokens`)).json();
+    for (const address of [`http://localhost:5176/?board=${mixed.id}&token=${token}`, `/boards/${mixed.id}`]) {
+      await page.goto(address);
+      // The silent source is given up on after five seconds: what is seen here is seen while it is awaited.
+      await expect(page.locator('[data-item-id="quick"]')).toContainText('41.5', { timeout: 4000 });
+      await expect(page.locator('.ub-viewer__surface')).toHaveAttribute('aria-busy', 'true');
+    }
   } finally {
     source.closeAllConnections();
     source.close();
