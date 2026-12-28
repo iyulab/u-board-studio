@@ -12,12 +12,22 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-28
+
+### Added
+
+- A board shows itself while its sources are read, in the console and behind a share link: its parts stand in their places with their titles, and each is filled as its own source answers. A slow source left the page empty until every value had come.
+
 ### Changed
 
 - Five colours of a chart's light palette are darker, each 3:1 against a white page. A board that names its colours, and one with a dark skin, is unchanged.
 
 ### Fixed
 
+- A `chart.gantt` reads a timestamp of any precision. One with seven fraction digits and an offset was not taken as a date, and the chart had rows and no bars.
+- A reference line past the data of a `chart.gantt`, a `chart.scatter` or a numeric x axis is drawn: the axis reaches it. It was left out.
+- A field's `names` reach every word a chart writes: the rows and the legend of a `chart.gantt`, the slices of a `chart.pie`, the groups of a `chart.scatter` and more. Only a category axis had them.
+- On a board with `density: "compact"` the titles of charts, tables and lists line up. A chart's stood further in.
 - A stacked bar with `showLabel` writes a value only where its segment has the room; a segment of zero wrote `0` over its neighbour's edge. The tooltip still has every value.
 - The figures `lastValue` writes on lines that end close together stand apart. They were written over each other.
 - The time axis of a `chart.gantt` names its months in the board's language. They were English on every page.
