@@ -15,7 +15,7 @@ All notable changes to this package are documented here. The format follows
 ### Changed
 
 - A part left out while its list is empty (`empty: false`) stays in Edit, where it is set; View leaves it out, as a viewer sees it.
-- Follows `@iyulab/u-board` `^0.56.1` and `@iyulab/u-widgets` `^0.57.1`. The labels gain `triggerSetVariable`, `triggerVariable` and `triggerVariableValue`.
+- Follows `@iyulab/u-board` `^0.57.0` and `@iyulab/u-widgets` `^0.58.0`. The labels gain `triggerSetVariable`, `triggerVariable` and `triggerVariableValue`.
 
 ### Fixed
 

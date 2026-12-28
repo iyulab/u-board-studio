@@ -12,6 +12,26 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-28
+
+### Added
+
+- `subtitle` on every part a widget draws: a second line under its title, for a period, a unit or a source. A `stat` writes it under its figure.
+- `"grow": true` on a grid item: its row takes the height the board leaves free, so a board on a wall screen fills it.
+- A chart names the colour of a value or a series (`"colors": { "Done": "#16a34a" }`), a stacked bar chart writes its totals (`showLabel: "total"`), a bar list can put each row on one line (`layout: "inline"`), and a date can be written without its year, with or without its weekday (`date:short`, `date:weekday`).
+- `viewAsTable` on a chart: a button that puts a table of its values in its place and back.
+- The editor has a control for an option that is a yes/no or one of some words, such as a line chart's `step` and a bar chart's `showLabel`. It was left to the JSON editor.
+
+### Changed
+
+- A `gauge` part's `subtitle` is the line under its title. It replaced the title in the dial.
+
+### Fixed
+
+- A chart draws a field its source holds under another name or deeper in an item. It drew nothing.
+- The names beside a pie and the label of a lone reference line stay inside the chart, and the bars of a compact bar list start and end at the same place, so they can be compared.
+- A chart's values can be read by a screen reader. It had only the chart's title.
+
 ## [0.38.2] - 2026-12-28
 
 ### Fixed

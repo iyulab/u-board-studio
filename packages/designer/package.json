@@ -43,8 +43,8 @@
     "@canvas-kit/core": "^0.9.0",
     "@canvas-kit/designer": "^0.10.1",
     "@canvas-kit/viewer": "^0.12.0",
-    "@iyulab/u-board": "^0.56.2",
-    "@iyulab/u-widgets": "^0.57.1"
+    "@iyulab/u-board": "^0.57.0",
+    "@iyulab/u-widgets": "^0.58.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
