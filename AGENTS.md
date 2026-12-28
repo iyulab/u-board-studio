@@ -16,6 +16,11 @@ U-Board itself, without first raising it as a scope change.
 
 The [README](README.md) is the single description of what is here; keep it current rather than restating it here.
 
+## Introducing the product
+
+[`landing/`](landing/product.md) holds the sentences the product is introduced with. A change to what the product does changes them, in
+both languages, and their row in `landing/claims.tsv` in the same commit; `scripts/landing.test.mjs` keeps texts, evidence and pictures in step.
+
 ## Releasing
 
 Three things are released, each under its own version. The authoring tool, `packages/designer`, is published as

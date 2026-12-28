@@ -1,6 +1,6 @@
 # U-Board Studio
 
-The authoring tool, the MCP server and the application server for [U-Board](https://github.com/iyulab/U-Board) boards.
+The authoring tool and the application server for [U-Board](https://github.com/iyulab/U-Board) boards.
 
 A board is one JSON document: where its values come from, what it shows and where. U-Board validates and draws it;
 this repository is what lets people and AI assistants write boards, store them and share them.
@@ -14,6 +14,7 @@ this repository is what lets people and AI assistants write boards, store them a
 | `packages/console` | The web console for the API. |
 | `packages/share` | A read-only viewer that opens a board from a share link. |
 | `packages/samples`, `packages/site` | Sample boards, and the project site. |
+| `landing` | What the product is and does, in Korean and English, with the evidence for each statement — the material an introduction page is written from. |
 
 The server, console and share viewer ship as one container image, `ghcr.io/iyulab/u-board`.
 

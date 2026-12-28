@@ -1,0 +1,9 @@
+# Pictures and films for these texts. Each stays where the repository already keeps it; `file` is a path from its root.
+# id: named by `asset:` in the texts of ko/ and en/. Several files for one id are formats of the same thing.
+id	file	alt_ko	alt_en	note
+mark	packages/site/public/favicon.svg	U-Board	U-Board	The product's icon
+gallery-hero	packages/site/public/gallery/thumbs/water-pumps.webp	정수장의 물이 착수정에서 펌프 셋과 정수지를 거쳐 배수지 둘로 올라가는 길을 그린 보드. 멈춘 펌프 하나가 붉고, 아래에 송수 유량과 여섯 시간의 추세, 수질이 있다	A board of a water works: from the intake well through three pumps and the clear well up to two reservoirs. One stopped pump is red; below are the transfer flow, its last six hours and the water quality	The board at the top of the home page; drawn live from packages/samples when the page runs script. Example values
+value-states	packages/site/src/components/PlantFigure.astro	펌프실 그림 위의 값 셋: 정상, 이유와 함께 표시된 갱신 지연, 연결 끊김	Values on a pump room drawing: live, stale with its reason, and disconnected	Static drawing; its live version is packages/site/src/live/sample-board.ts. Say that the source is a sample kept in the page
+chat-builder	packages/site/public/media/chat-builder.webm	AI 비서가 채팅 요청을 받아 다크 테마 출고 현황판을 단계별로 그리고, 두 번째 요청에 정시 출고율 지표를 더하고 진행률이 낮은 구역을 붉게 강조하는 녹화	A recording of the AI assistant drawing a dark dispatch board step by step from a chat request, then adding an on-time rate and highlighting zones that are behind in red on a second request	Sped up ten times, with the open model qwen3.8-27b, on example values: say all three beside it
+chat-builder	packages/site/public/media/chat-builder.mp4	(같은 녹화)	(the same recording)	For browsers without WebM
+chat-builder	packages/site/public/media/chat-builder-poster.jpg	(같은 녹화의 첫 화면)	(its poster)	Shown until the film plays
