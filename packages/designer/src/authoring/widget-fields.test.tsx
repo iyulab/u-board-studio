@@ -42,6 +42,11 @@ describe('widgetFields', () => {
     expect(steps.find(f => f.key === 'compact')).toMatchObject({ kind: 'boolean', defaultValue: false });
   });
 
+  it('offers a value that is a yes/no or a word as a choice of all of them', () => {
+    const step = widgetFields(CHART_LINE).fields.find(f => f.key === 'step');
+    expect(step).toMatchObject({ kind: 'choice', choices: ['true', 'false', 'start', 'middle', 'end'], yesNo: true });
+  });
+
   it("names each field as the widget library does, in the labels' language", () => {
     const names = (locale?: string) => widgetFields(GAUGE, locale).fields.map(f => f.label);
     expect(names()).toEqual(['Value', 'Tone', 'Minimum', 'Maximum', 'Unit', 'Subtitle', 'Value format', 'Drawn as']);
@@ -72,6 +77,20 @@ describe('withField', () => {
 });
 
 describe('WidgetPropsForm', () => {
+  it('writes the yes and the no of such a value as a boolean, and its words as they are', () => {
+    const onChange = vi.fn();
+    const line = (step?: unknown): Widget => ({ ...CHART_LINE, props: { ...CHART_LINE.props, ...(step !== undefined && { options: { step } }) } });
+    const { rerender } = render(<WidgetPropsForm widget={line()} onChange={onChange} />);
+    const select = () => screen.getByLabelText<HTMLSelectElement>(/Step line/);
+    expect(select().value).toBe('');
+    fireEvent.change(select(), { target: { value: 'true' } });
+    expect(onChange).toHaveBeenLastCalledWith(line(true));
+    fireEvent.change(select(), { target: { value: 'middle' } });
+    expect(onChange).toHaveBeenLastCalledWith(line('middle'));
+    rerender(<WidgetPropsForm widget={line(false)} onChange={onChange} />);
+    expect(select().value).toBe('false');
+  });
+
   const gauge: Widget = { type: 'gauge', props: { data: { value: 40 }, options: { max: 100 } }, bindings: { 'data.value': { adapter: 'a', ref: 'r' } } };
 
   it('writes a number when the field is left, keeping the rest of the props', () => {

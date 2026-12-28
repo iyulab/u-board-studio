@@ -8,6 +8,7 @@ All notable changes to this package are documented here. The format follows
 
 ### Added
 
+- An option that is a yes/no or one of some words — a line chart's `step`, `showLabel` of a bar chart — has a control: a choice of both and the words. It was left to the JSON editor.
 - The link field of the triggers editor takes an address the data holds, `{{field}}` alone, for a click.
 - The triggers editor writes `set-variable`: a click gives one of the board's variables a value, offered from the values it lists. In View the choice is drawn; Edit shows the board at its own values again.
 

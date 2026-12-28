@@ -93,7 +93,13 @@ export function FieldControl({ field, value, write, bound = false, labels }: { f
       return (
         <label key={id} className="ub-panel__field" style={FIELD_STYLE}>
           {name}
-          <select value={typeof value === 'string' ? value : ''} onChange={e => write(e.target.value === '' ? undefined : e.target.value)}>
+          <select
+            value={typeof value === 'string' || (field.yesNo && typeof value === 'boolean') ? String(value) : ''}
+            onChange={e => {
+              const choice = e.target.value;
+              write(choice === '' ? undefined : field.yesNo && (choice === 'true' || choice === 'false') ? choice === 'true' : choice);
+            }}
+          >
             <option value="">{field.defaultValue === undefined ? labels.choiceDefault : `${labels.choiceDefault} (${text(field.defaultValue)})`}</option>
             {field.choices!.map(choice => (
               <option key={choice} value={choice}>

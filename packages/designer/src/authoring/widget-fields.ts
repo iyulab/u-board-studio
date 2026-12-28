@@ -18,6 +18,8 @@ export interface WidgetField {
   kind: 'text' | 'number' | 'boolean' | 'choice';
   /** The values a `choice` field takes. */
   choices?: readonly string[];
+  /** On a `choice` whose value is a yes/no or one of some words: its choices `true` and `false` are written as the boolean. */
+  yesNo?: boolean;
   /** Bounds of a `number` field, and whether it takes whole numbers only. */
   min?: number;
   max?: number;
@@ -35,11 +37,16 @@ export interface WidgetFields {
 }
 
 /** The control for a value of `type` (in the widget library's notation), or none for a list or an object. */
-function kindOf(type: string, choices: readonly string[] | undefined): Pick<WidgetField, 'kind' | 'choices'> | undefined {
+function kindOf(type: string, choices: readonly string[] | undefined): Pick<WidgetField, 'kind' | 'choices' | 'yesNo'> | undefined {
   if (choices) return { kind: 'choice', choices };
   if (type === 'string') return { kind: 'text' };
   if (type === 'number') return { kind: 'number' };
   if (type === 'boolean') return { kind: 'boolean' };
+  // `boolean | "total"`: a yes/no, or a word that says more.
+  const [first, ...words] = type.split('|').map(part => part.trim());
+  if (first === 'boolean' && words.every(word => /^"[^"]*"$/.test(word))) {
+    return { kind: 'choice', choices: ['true', 'false', ...words.map(word => word.slice(1, -1))], yesNo: true };
+  }
   return undefined;
 }
 
