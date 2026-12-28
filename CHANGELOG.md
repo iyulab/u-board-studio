@@ -12,6 +12,8 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.38.1] - 2026-12-28
+
 ### Fixed
 
 - Each part of a board is filled as its own source answers, in the console and behind a share link. The page asks for a board's values in one request, and the answer waited up to five seconds for the slowest source, so quick parts stood empty beside it.
