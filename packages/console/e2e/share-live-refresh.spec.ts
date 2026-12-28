@@ -12,7 +12,7 @@ test('an open shared board follows its source, says when its link expires, and o
   let status = 'Running';
   const mockServer = createServer((_req, res) => {
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ value: [{ Status: status }] }));
+    res.end(JSON.stringify({ value: [{ Status: status, Level: 3.2, At: new Date().toISOString() }] }));
   });
   await new Promise<void>(resolve => mockServer.listen(0, resolve));
   const mockBaseUrl = `http://127.0.0.1:${(mockServer.address() as AddressInfo).port}`;
@@ -37,9 +37,11 @@ test('an open shared board follows its source, says when its link expires, and o
               path: '/plant',
               fields: { status: { at: '/value/0/Status', label: 'Pump A', state: { Running: 'ok', Fault: 'alarm', '*': 'idle' } } },
             },
+            // A sensor that is stuck: every answer is stamped anew, and the source does not say since when the value is the same.
+            tank: { from: connector.id, path: '/plant', time: 'at', fields: { at: { at: '/value/0/At' }, level: { at: '/value/0/Level', unchanged: { limit: 5 } } } },
           },
-          parts: { 'pump-a': { as: 'stat-list', of: 'plant', show: ['status'] } },
-          layout: { kind: 'canvas', size: [400, 300], place: { 'pump-a': [40, 40, 160, 100] } },
+          parts: { 'pump-a': { as: 'stat-list', of: 'plant', show: ['status'] }, tank: { as: 'stat', of: 'tank', show: 'level' } },
+          layout: { kind: 'canvas', size: [400, 300], place: { 'pump-a': [40, 40, 160, 100], tank: [220, 40, 160, 100] } },
         },
       },
     });
@@ -58,6 +60,8 @@ test('an open shared board follows its source, says when its link expires, and o
     await expect(sharePage.locator('[data-tone="ok"]')).toBeVisible();
     await expect(sharePage.getByText(/^갱신 /)).toBeVisible(); // the view says it is live, and since when
 
+    await expect(sharePage.getByText('값이 멈춤', { exact: false })).toHaveCount(0);
+
     status = 'Fault';
     await sharePage.waitForTimeout(10_500); // past the server's reuse of the read above
     const poll = sharePage.waitForResponse(res => res.url().includes(`/api/share/boards/${board.id}/resolve`));
@@ -65,6 +69,8 @@ test('an open shared board follows its source, says when its link expires, and o
     expect((await poll).status()).toBe(200);
     await expect(sharePage.getByText('Fault')).toBeVisible();
     await expect(sharePage.locator('[data-tone="alarm"]')).toBeVisible();
+    // The level is what it was at the first read, as the server remembers: marked, once, and with since when.
+    await expect(sharePage.locator('[data-quality-badge]')).toHaveText(/^값이 멈춤 · /);
     await sharePage.screenshot({ path: test.info().outputPath('live-share.png') });
 
     // Let the link expire in real time, then reach the next poll.

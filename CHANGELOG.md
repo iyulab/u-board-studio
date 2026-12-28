@@ -12,6 +12,10 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+### Added
+
+- A board can mark a value that has stopped changing without the source saying since when: `"unchanged": { "limit": 600 }` on a field, judged by what the server has read. The mark says how long ago the value last changed. The server's count starts over when nobody has the board open for more than five minutes, and at a restart.
+
 ## [0.36.0] - 2026-12-28
 
 ### Added
