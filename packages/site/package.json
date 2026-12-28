@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-kr": "^6.0.0",
-    "@iyulab/u-board": "^0.56.1",
+    "@iyulab/u-board": "^0.56.2",
     "@iyulab/u-board-designer": "*",
     "@iyulab/u-board-samples": "*",
     "@uplatform/brand": "^0.5.0",

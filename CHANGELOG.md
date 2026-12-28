@@ -12,6 +12,13 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.38.2] - 2026-12-28
+
+### Fixed
+
+- A `grid` in a cell that holds a part made for each item of a list draws however many items the list has. A seventh row, or rows that did not fill the cell, took the whole board away with an error.
+- While the code of the charts loads, a chart waits in its place. It showed a message for developers with the JSON of the widget.
+
 ## [0.38.1] - 2026-12-28
 
 ### Fixed
