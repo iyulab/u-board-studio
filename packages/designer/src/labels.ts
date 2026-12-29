@@ -142,6 +142,13 @@ export interface AuthoringLabels {
   partItem: string;
   partItemAll: string;
   partShow: string;
+  /** What a part is while the list it reads has no items: drawn as it is, its widget's words, or left out — and its own words. */
+  partEmpty: string;
+  partEmptyDrawn: string;
+  partEmptySays: string;
+  partEmptyLeftOut: string;
+  partEmptyWords: string;
+  partEmptyWordsUsual: string;
   /** A part made per item of `{data}`. */
   partEach: string;
   /** The groups of a part's kind's options: the ones the board reads itself, and the widget's. */
@@ -472,6 +479,12 @@ export const DEFAULT_AUTHORING_LABELS: AuthoringLabels = {
   partItem: 'Item (key)',
   partItemAll: 'every item',
   partShow: 'Shows (fields, by commas)',
+  partEmpty: 'While its list has no items',
+  partEmptyDrawn: 'drawn as it is',
+  partEmptySays: 'says so',
+  partEmptyLeftOut: 'left out',
+  partEmptyWords: 'What it says',
+  partEmptyWordsUsual: 'the usual words',
   partEach: 'One part per item of {data}.',
   partOwnOptions: 'Options of its kind',
   partWidgetOptions: 'Widget options',

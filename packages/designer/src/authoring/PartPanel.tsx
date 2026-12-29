@@ -4,6 +4,7 @@ import { useId, useMemo, type ReactNode } from 'react';
 import { PART_KINDS, partKind } from '@iyulab/u-board/toolkit';
 import { widgetFields } from './widget-fields.js';
 import { FieldControl } from './WidgetPropsForm.js';
+import { getWidgetOptions } from '@iyulab/u-widgets/tools';
 import type { BoardFinding } from '@iyulab/u-board/check';
 import type { Board, Part } from '@iyulab/u-board/toolkit';
 
@@ -50,6 +51,10 @@ export function PartPanel({ id, board, onChange, findings = [], triggers, labels
     [kind, labels.locale]
   );
   const own = (kind?.own ?? []).filter(key => !['size', 'parts', 'place'].includes(key) && !(kind?.kind === 'element' && ['element', 'props', 'bind'].includes(key)));
+  const read = board.data?.[data];
+  const readsList = part.each === undefined && kind?.kind !== 'group' && key === '' && read?.list !== undefined && read.pivot === undefined;
+  const saysEmpty = kind?.widget !== undefined && getWidgetOptions(kind.widget).some(option => option.key === 'empty');
+  const words = part.empty === true || typeof part.empty === 'string';
   const writeOf = (nextData: string, nextKey: string) => set('of', nextData === '' ? undefined : nextKey.trim() === '' ? nextData : `${nextData}[${nextKey.trim()}]`);
   return (
     <div className="ub-panel ub-panel--part">
@@ -112,6 +117,30 @@ export function PartPanel({ id, board, onChange, findings = [], triggers, labels
             </option>
           ))}
         </datalist>
+      )}
+      {(readsList || part.empty !== undefined) && (
+        <label className="ub-panel__field" style={FIELD_STYLE}>
+          {labels.partEmpty}
+          <select
+            value={words ? 'says' : part.empty === false ? 'out' : ''}
+            onChange={e => set('empty', e.target.value === 'says' ? true : e.target.value === 'out' ? false : undefined)}
+          >
+            <option value="">{labels.partEmptyDrawn}</option>
+            {(saysEmpty || words) && <option value="says">{labels.partEmptySays}</option>}
+            <option value="out">{labels.partEmptyLeftOut}</option>
+          </select>
+        </label>
+      )}
+      {words && (
+        <label className="ub-panel__field" style={FIELD_STYLE}>
+          {labels.partEmptyWords}
+          <input
+            type="text"
+            value={typeof part.empty === 'string' ? part.empty : ''}
+            placeholder={labels.partEmptyWordsUsual}
+            onChange={e => set('empty', e.target.value === '' ? true : e.target.value)}
+          />
+        </label>
       )}
       {kind?.kind === 'element' && <ElementPartFields part={part} board={board} onChange={onChange} labels={labels} fieldList={fields.length > 0 ? fieldList : undefined} />}
       {own.length > 0 && (

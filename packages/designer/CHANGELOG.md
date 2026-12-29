@@ -9,13 +9,14 @@ All notable changes to this package are documented here. The format follows
 ### Added
 
 - An option that is a yes/no or one of some words — a line chart's `step`, `showLabel` of a bar chart — has a control: a choice of both and the words. It was left to the JSON editor.
+- What a part is while its list has no items (`empty`) has a control in its panel: drawn as it is, saying so — in the usual words or its own — or left out.
 - The link field of the triggers editor takes an address the data holds, `{{field}}` alone, for a click.
 - The triggers editor writes `set-variable`: a click, or a press on a region a template element marks, gives one of the board's variables a value, offered from the values it lists. In View the choice is drawn; Edit shows the board at its own values again.
 
 ### Changed
 
 - A part left out while its list is empty (`empty: false`) stays in Edit, where it is set; View leaves it out, as a viewer sees it.
-- Follows `@iyulab/u-board` `^0.60.0` and `@iyulab/u-widgets` `^0.59.0`; an app that names either itself raises it with this one, so that a page has one copy of the widgets. The labels gain `triggerSetVariable`, `triggerVariable` and `triggerVariableValue`.
+- Follows `@iyulab/u-board` `^0.61.0` and `@iyulab/u-widgets` `^0.60.0`; an app that names either itself raises it with this one, so that a page has one copy of the widgets. The labels gain `triggerSetVariable`, `triggerVariable`, `triggerVariableValue`, and `partEmpty` with `partEmptyDrawn`, `partEmptySays`, `partEmptyLeftOut`, `partEmptyWords` and `partEmptyWordsUsual`.
 
 ### Fixed
 

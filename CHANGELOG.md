@@ -12,6 +12,12 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+### Added
+
+- A chart, table, list, bar list or status grid says that there are none while the list it reads has no items: `empty` takes words, or `true` for the usual ones in the viewer's language. In the editor a part's panel sets it — drawn as it is, saying so, or left out.
+- `color` on a bar, line or area chart draws a series for each value of a field, so rows of one value per category and group are stacked and coloured as they come. A line of `referenceLines` across an axis of times stands at its time.
+- The board check advises on a chart that is told to `stack` and has one series.
+
 ## [0.41.0] - 2026-12-30
 
 ### Added

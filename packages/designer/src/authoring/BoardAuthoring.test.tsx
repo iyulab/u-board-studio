@@ -226,6 +226,49 @@ describe('PartPanel — its kind’s options', () => {
   });
 });
 
+describe('PartPanel — a list with no items', () => {
+  const panel = (part: Record<string, unknown>, onChange = vi.fn()) => {
+    const view = render(<PartPanel id="p" board={{ ...board, parts: { p: part } } as Board} onChange={onChange} />);
+    return { ...view, onChange };
+  };
+  const choices = () => [...(screen.getByLabelText('While its list has no items') as HTMLSelectElement).options].map(o => o.text);
+
+  it('is drawn as it is, says so in the usual words or its own, or is left out', () => {
+    const rows = { as: 'table', of: 'pumps', show: ['flow'] };
+    const first = panel(rows);
+    expect(choices()).toEqual(['drawn as it is', 'says so', 'left out']);
+    expect(screen.queryByLabelText('What it says')).toBeNull();
+    fireEvent.change(screen.getByLabelText('While its list has no items'), { target: { value: 'says' } });
+    expect(first.onChange).toHaveBeenLastCalledWith({ ...rows, empty: true });
+    fireEvent.change(screen.getByLabelText('While its list has no items'), { target: { value: 'out' } });
+    expect(first.onChange).toHaveBeenLastCalledWith({ ...rows, empty: false });
+    first.unmount();
+
+    const says = panel({ ...rows, empty: true });
+    fireEvent.change(screen.getByLabelText('What it says'), { target: { value: 'No pumps yet' } });
+    expect(says.onChange).toHaveBeenLastCalledWith({ ...rows, empty: 'No pumps yet' });
+    says.unmount();
+
+    const own = panel({ ...rows, empty: 'No pumps yet' });
+    expect(screen.getByLabelText('What it says')).toHaveValue('No pumps yet');
+    fireEvent.change(screen.getByLabelText('What it says'), { target: { value: '' } });
+    expect(own.onChange).toHaveBeenLastCalledWith({ ...rows, empty: true });
+    fireEvent.change(screen.getByLabelText('While its list has no items'), { target: { value: '' } });
+    expect(own.onChange).toHaveBeenLastCalledWith(rows);
+  });
+
+  it('is asked only of a part that reads a whole list, and offers words only where its kind shows them', () => {
+    const { unmount } = panel({ as: 'stat', of: 'pumps[P1]', show: 'flow' });
+    expect(screen.queryByLabelText('While its list has no items')).toBeNull();
+    unmount();
+    const one = panel({ as: 'stat', of: 'totals', show: 'count' });
+    expect(screen.queryByLabelText('While its list has no items')).toBeNull();
+    one.unmount();
+    panel({ as: 'stat', of: 'pumps', show: 'flow' });
+    expect(choices()).toEqual(['drawn as it is', 'left out']);
+  });
+});
+
 describe('BoardAuthoring — triggers', () => {
   it('edits a selected part’s triggers under its settings, and the board’s own with nothing selected', async () => {
     render(<BoardAuthoring initialBoard={board} adapters={[]} />);
