@@ -12,6 +12,10 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+### Changed
+
+- The product mark is the U drawn in four pieces, with the two on the right lit: in the console’s sign-in and loading screens, and as the icon of the console and the share viewer.
+
 ## [0.40.0] - 2026-12-28
 
 ### Added

@@ -42,7 +42,7 @@ const c = COPY[locale];
 const other: Locale = locale === 'ko' ? 'en' : 'ko';
 const url = (path: string) => new URL(path, SITE_URL).href;
 const canonical = url(paths[locale]);
-const image = Astro.props.image ?? { path: at(`/og-${locale}.png`), width: 1200, height: 630, alt: c.title };
+const image = Astro.props.image ?? { path: at('/og.png'), width: 1200, height: 630, alt: c.title };
 // Part of another site, the page is between that site's header and footer; its own bar stays, as the way around these pages.
 const frame = frameOf(locale, paths[other]);
 const Bar = frame ? 'div' : 'header';
