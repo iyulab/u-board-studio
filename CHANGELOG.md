@@ -12,6 +12,8 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-30
+
 ### Added
 
 - A chart, table, list, bar list or status grid says that there are none while the list it reads has no items: `empty` takes words, or `true` for the usual ones in the viewer's language. In the editor a part's panel sets it — drawn as it is, saying so, or left out.
