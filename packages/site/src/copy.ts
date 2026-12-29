@@ -2,19 +2,22 @@
 // carries the id of its row in ../claims.tsv, which records the claim's status and where the
 // repository backs it — test/claims.test.ts keeps the two in step.
 
+import { at } from './address';
+
 export type Locale = 'ko' | 'en';
 
 /** Every page of the site, in both languages — the address each language version lives at. */
 export const PATHS = {
-  home: { ko: '/', en: '/en/' },
-  try: { ko: '/try/', en: '/en/try/' },
-  gallery: { ko: '/gallery/', en: '/en/gallery/' },
-  playground: { ko: '/playground/', en: '/en/playground/' },
-} as const;
+  home: { ko: at('/'), en: at('/en/') },
+  try: { ko: at('/try/'), en: at('/en/try/') },
+  gallery: { ko: at('/gallery/'), en: at('/en/gallery/') },
+  playground: { ko: at('/playground/'), en: at('/en/playground/') },
+};
 
 export type PageId = keyof typeof PATHS;
 
-export const SITE_URL = 'https://board.u-platform.kr';
+/** The address of the site the pages are part of — `site` in astro.config.mjs. */
+export const SITE_URL = import.meta.env.SITE ?? 'https://board.u-platform.kr';
 export const APP_URL = 'https://board-app.u-platform.kr/';
 // Two repositories, two licenses: the board language, the viewer, the board check and the MCP server are the library (MIT);
 // the authoring view, the server and the console are the product (AGPL-3.0 and a commercial license).

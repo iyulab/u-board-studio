@@ -1,5 +1,6 @@
 ---
 import Page from './Page.astro';
+import { at } from '../address';
 import HeroBoard from './HeroBoard.astro';
 import PlantFigure from './PlantFigure.astro';
 import { COPY, APP_URL, DOCS_URL, PATHS, SOURCE_URL, SELF_HOSTING_URL, type Locale } from '../copy';
@@ -47,9 +48,9 @@ const c = COPY[locale];
       <p>{c.assistant.body}</p>
     </div>
     <figure class="assistant-film">
-      <video data-assistant-film autoplay muted loop playsinline preload="metadata" poster="/media/chat-builder-poster.jpg" width="1600" height="900" aria-label={c.assistant.video}>
-        <source src="/media/chat-builder.webm" type="video/webm" />
-        <source src="/media/chat-builder.mp4" type="video/mp4" />
+      <video data-assistant-film autoplay muted loop playsinline preload="metadata" poster={at('/media/chat-builder-poster.jpg')} width="1600" height="900" aria-label={c.assistant.video}>
+        <source src={at('/media/chat-builder.webm')} type="video/webm" />
+        <source src={at('/media/chat-builder.mp4')} type="video/mp4" />
       </video>
       <figcaption>{c.assistant.caption}</figcaption>
     </figure>

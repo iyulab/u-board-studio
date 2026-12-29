@@ -5,15 +5,16 @@ import { SAMPLE_PACKS, isInstallable, ownKeyConnectors, tagsOf, type SamplePack 
 import { toViewDocument } from '@iyulab/u-board/domain';
 import { sizedNodes, type CanvasView } from '@iyulab/u-board/picture';
 import thumbs from './thumbs.json';
+import { at } from './address';
 import { COPY, type Locale } from './copy';
 
 /** The board the home page draws at its top: one that shows a whole system — flow, states and a trend — at a glance. */
 export const HERO_BOARD = 'water-pumps';
 
-export const boardPaths = (id: string) => ({ ko: `/gallery/${id}/`, en: `/en/gallery/${id}/` });
+export const boardPaths = (id: string) => ({ ko: at(`/gallery/${id}/`), en: at(`/en/gallery/${id}/`) });
 
 /** Where a board's definition and data are published as files (the same in both languages). */
-export const boardFiles = (id: string) => ({ definition: `/gallery/${id}/board.json`, data: `/gallery/${id}/data.json` });
+export const boardFiles = (id: string) => ({ definition: at(`/gallery/${id}/board.json`), data: at(`/gallery/${id}/data.json`) });
 
 interface Thumb {
   width: number;
@@ -23,7 +24,7 @@ interface Thumb {
 /** A board's picture for its card and its link preview — made by `npm run thumbnails` from the board as drawn. */
 export function thumbnailOf(id: string): (Thumb & { path: string }) | undefined {
   const thumb = (thumbs as Record<string, Thumb & { hash: string }>)[id];
-  return thumb && { path: `/gallery/thumbs/${id}.webp`, width: thumb.width, height: thumb.height };
+  return thumb && { path: at(`/gallery/thumbs/${id}.webp`), width: thumb.width, height: thumb.height };
 }
 
 // A board that says its size keeps it; one drawn over a background, its drawing's proportions; one with neither, those of its parts (with the

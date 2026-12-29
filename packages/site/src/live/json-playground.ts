@@ -2,6 +2,7 @@
 // as they are typed — the page answers the bindings from the data, as the gallery does, with no server. A board of the
 // gallery loads into it from its published files (`?board=<id>`); what is typed stays in this page.
 
+import { at } from '../address';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BoardView, KO_LABELS } from '@iyulab/u-board/viewer';
@@ -108,7 +109,7 @@ if (root) {
     status.textContent = text.loading;
     try {
       const [board, answers] = await Promise.all(
-        [`/gallery/${id}/board.json`, `/gallery/${id}/data.json`].map(async url => {
+        [at(`/gallery/${id}/board.json`), at(`/gallery/${id}/data.json`)].map(async url => {
           const response = await fetch(url);
           if (!response.ok) throw new Error(String(response.status));
           return response.text();

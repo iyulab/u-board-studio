@@ -1,0 +1,18 @@
+---
+// Whose product this is, in the site's own footer. A component of its own so that its script goes only where it is drawn.
+import type { Locale } from '../copy';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<div class="foot-meta">
+  <uplatform-affiliation product="u-board" lang={locale} theme="light"></uplatform-affiliation>
+  <p>© 2026 iyulab</p>
+</div>
+<script>
+  import '@uplatform/brand';
+</script>

@@ -46,11 +46,38 @@ none of it, so the wider policy can be given to the paths of the pages that draw
 
 ## Under a path of its own
 
-Building with Astro's `base` alone is not enough today. Measured on this site: the bundled files (`_astro/`) follow the
-base; the addresses the pages write themselves do not — links between pages, thumbnails, `board.json` and `data.json`,
-the film, the icon, canonical addresses and the sitemap. They are written in
-`src/copy.ts`, `src/gallery.ts`, `src/components/` and `src/live/json-playground.ts`, and would have to take the base from
-one place.
+The build takes the other site from its environment:
+
+```sh
+UBOARD_SITE_ORIGIN=https://example.com UBOARD_SITE_BASE=/board UBOARD_SITE_FRAME=./frame \
+  npm run build --workspace=packages/site
+```
+
+| Variable | What it is | Left out |
+|---|---|---|
+| `UBOARD_SITE_ORIGIN` | The address of the site the pages go into: canonical addresses, link previews, the sitemap | The present site's |
+| `UBOARD_SITE_BASE` | The path they go under. Every address a page writes takes it: links, thumbnails, `board.json` and `data.json`, the film, the bundled files | `/` |
+| `UBOARD_SITE_FRAME` | A folder with that site's header and footer (below). A relative path is read from `packages/site` | The pages keep their own |
+| `UBOARD_SITE_OUT` | The folder the build goes to | `packages/site/dist` |
+
+The result does not have the path in it: copy what is in `dist` to `/board/` of the other site. Its `_headers`, `_redirects` and
+`robots.txt` are for the root of a site and do nothing under a path; leave them out, and take over what they say.
+`sitemap.xml` lists the pages with their new addresses.
+
+The frame is pieces of HTML, for each language (`ko`, `en`):
+
+| File | Where it goes | |
+|---|---|---|
+| `header.<language>.html` | First in `<body>` | Needed: the build stops without it |
+| `footer.<language>.html` | Last in `<body>` | Needed |
+| `head.<language>.html` | Last in `<head>`: the style sheets, scripts and icon the two need | Optional |
+
+`{{alternate}}` in any of them becomes the address of the page being written in the other language, for a link that changes the
+language. With a frame, the pages leave out their own icon, language link, copyright line and mark of the maker; the links
+between the pages stay, under the header. The pages style the bare elements (`a`, `h1`, `h2`, `p`) and the classes
+beginning with `site-`, `foot-` and `mark`, so a frame that relies on the browser's own look of those elements must say it.
+
+`packages/site/e2e/under-a-path.spec.ts` builds the site this way and checks every address of every page.
 
 ## Addresses that must keep working
 

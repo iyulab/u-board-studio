@@ -68,15 +68,15 @@ p {
   margin: 0;
 }
 
-.bar,
+.site-bar,
 main,
-.foot {
+.site-foot {
   max-width: 76rem;
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
 
-.bar {
+.site-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -93,7 +93,7 @@ main,
   text-decoration: none;
 }
 
-.bar nav {
+.site-bar nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
@@ -101,7 +101,7 @@ main,
 }
 
 /* A link in the bar is a word that moves to the next line whole, never one broken in the middle. */
-.bar nav a {
+.site-bar nav a {
   white-space: nowrap;
 }
 
@@ -304,7 +304,7 @@ main,
   max-width: var(--measure);
 }
 
-.foot {
+.site-foot {
   padding-bottom: 2.5rem;
 }
 

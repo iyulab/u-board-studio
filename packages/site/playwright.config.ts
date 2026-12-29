@@ -18,12 +18,29 @@ export default defineConfig({
     viewport: { width: 1400, height: 1000 },
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
-  webServer: {
-    command: 'npx astro preview --host 127.0.0.1 --port 4393',
-    url: 'http://127.0.0.1:4393/gallery/',
-    reuseExistingServer: false,
-    timeout: 120_000,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  },
+  webServer: [
+    {
+      command: 'npx astro preview --host 127.0.0.1 --port 4393 --ignore-lock',
+      url: 'http://127.0.0.1:4393/gallery/',
+      reuseExistingServer: false,
+      timeout: 120_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
+    // The same site built to be part of another one, for e2e/under-a-path.spec.ts.
+    {
+      command: 'npx astro build && npx astro preview --host 127.0.0.1 --port 4394 --ignore-lock',
+      url: 'http://127.0.0.1:4394/board/gallery/',
+      env: {
+        UBOARD_SITE_ORIGIN: 'https://host.example',
+        UBOARD_SITE_BASE: '/board',
+        UBOARD_SITE_FRAME: './e2e/frame',
+        UBOARD_SITE_OUT: './dist-under-a-path',
+      },
+      reuseExistingServer: false,
+      timeout: 240_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
+  ],
 });

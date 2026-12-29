@@ -4,6 +4,9 @@
 import '@fontsource/ibm-plex-sans-kr/400.css';
 import '@fontsource/ibm-plex-sans-kr/600.css';
 import '../styles/site.css';
+import Affiliation from './Affiliation.astro';
+import { at } from '../address';
+import { frameOf } from '../frame';
 import {
   COPY,
   PATHS,
@@ -39,7 +42,11 @@ const c = COPY[locale];
 const other: Locale = locale === 'ko' ? 'en' : 'ko';
 const url = (path: string) => new URL(path, SITE_URL).href;
 const canonical = url(paths[locale]);
-const image = Astro.props.image ?? { path: `/og-${locale}.png`, width: 1200, height: 630, alt: c.title };
+const image = Astro.props.image ?? { path: at(`/og-${locale}.png`), width: 1200, height: 630, alt: c.title };
+// Part of another site, the page is between that site's header and footer; its own bar stays, as the way around these pages.
+const frame = frameOf(locale, paths[other]);
+const Bar = frame ? 'div' : 'header';
+const Foot = frame ? 'div' : 'footer';
 ---
 
 <!doctype html>
@@ -55,7 +62,7 @@ const image = Astro.props.image ?? { path: `/og-${locale}.png`, width: 1200, hei
     <link rel="alternate" hreflang="ko" href={url(paths.ko)} />
     <link rel="alternate" hreflang="en" href={url(paths.en)} />
     <link rel="alternate" hreflang="x-default" href={url(paths.ko)} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {!frame && <link rel="icon" href={at('/favicon.svg')} type="image/svg+xml" />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="U-Board" />
     <meta property="og:title" content={title} />
@@ -68,23 +75,25 @@ const image = Astro.props.image ?? { path: `/og-${locale}.png`, width: 1200, hei
     <meta property="og:image:alt" content={image.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     {jsonLd.map(data => <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />)}
+    {frame && <Fragment set:html={frame.head} />}
   </head>
   <body>
-    <header class="bar">
+    {frame && <Fragment set:html={frame.header} />}
+    <Bar class="site-bar">
       <a class="mark" href={PATHS.home[locale]}>U-Board</a>
       <nav aria-label={locale === 'ko' ? '바로가기' : 'Shortcuts'}>
         <a href={PATHS.gallery[locale]} aria-current={page === 'gallery' ? 'page' : undefined}>{c.gallery.nav}</a>
         <a href={PATHS.playground[locale]} aria-current={page === 'playground' ? 'page' : undefined}>{c.playground.nav}</a>
         <a href={PRODUCT_DOCS_URL}>{c.footer.docs}</a>
-        <a href={paths[other]} hreflang={other} lang={other}>{c.otherLanguage}</a>
+        {!frame && <a href={paths[other]} hreflang={other} lang={other}>{c.otherLanguage}</a>}
       </nav>
-    </header>
+    </Bar>
 
     <main>
       <slot />
     </main>
 
-    <footer class="foot">
+    <Foot class="site-foot">
       <div class="foot-inner">
         <nav aria-label={locale === 'ko' ? '사이트 바깥 링크' : 'Elsewhere'}>
           <p class="foot-group">
@@ -103,14 +112,9 @@ const image = Astro.props.image ?? { path: `/og-${locale}.png`, width: 1200, hei
             <a href={CONTACT_URL}>{c.footer.contact}</a>
           </p>
         </nav>
-        <div class="foot-meta">
-          <uplatform-affiliation product="u-board" lang={locale} theme="light"></uplatform-affiliation>
-          <p>© 2026 iyulab</p>
-        </div>
+        {!frame && <Affiliation locale={locale} />}
       </div>
-    </footer>
-    <script>
-      import '@uplatform/brand';
-    </script>
+    </Foot>
+    {frame && <Fragment set:html={frame.footer} />}
   </body>
 </html>
