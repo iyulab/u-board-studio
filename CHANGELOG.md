@@ -12,9 +12,25 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-30
+
+### Added
+
+- A `chart.waterfall` reads as a statement of profit and loss: `connectors` joins its bars, `showLabel` writes each value with its sign, and `unit`, `xFormat` and `yFormat` reach it. `valueAxis: false` leaves the value axis out of a bar, line, area or waterfall chart whose marks carry their values.
+
 ### Changed
 
+- While a whole board is not updating, the line above it says so once, with the time; its parts keep their last known values, drained of colour, without a frame and a tag each.
+- A bar, a meter or a gauge goes to a new value in a short transition instead of jumping, and not where the reader asked for less motion.
+- In `chart.waterfall`, `colors` is increase, decrease, total.
+- The assistant is told the layout advice its change brings, not all that stood before, and is not sent the fonts and pictures embedded in a board, so a change takes fewer tokens.
 - The product mark is the U drawn in four pieces, with the two on the right lit: in the console’s sign-in and loading screens, and as the icon of the console and the share viewer.
+
+### Fixed
+
+- An open board follows the lists its parts are made from: an item that comes is drawn and one that goes is taken away. Each list was read once, so a new item was drawn only after a reload and one that had gone stayed as disconnected.
+- A link whose address hides a script behind a control character is not linked to.
+- A chart's labels, scales and gaps are drawn for a dark board, and a waterfall that falls below zero is drawn below it.
 
 ## [0.40.0] - 2026-12-28
 
