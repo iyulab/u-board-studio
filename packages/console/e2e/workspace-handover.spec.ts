@@ -17,6 +17,21 @@ test('an owner invites a second owner through the console, then leaves the works
   const inviteLink = await page.getByLabel('초대 링크(복사해 전달)').inputValue();
   await expect(page.getByRole('heading', { name: '대기 중인 초대' })).toBeVisible();
 
+  // A workspace that cannot be made says so where its name was typed — the panel stays while the request is under way.
+  await page.route('**/api/workspaces', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await new Promise(resolve => setTimeout(resolve, 500));
+    await route.fulfill({ status: 500, json: {} });
+  });
+  await page.getByRole('button', { name: 'Default' }).first().click();
+  await page.getByRole('button', { name: '+ 새 워크스페이스' }).click();
+  await page.getByLabel('워크스페이스 이름').fill('Second');
+  await page.getByRole('button', { name: '만들기', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('워크스페이스 생성에 실패했습니다.');
+  await page.unroute('**/api/workspaces');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
   // The administrator joins through the link in their own browser session.
   const customerContext = await browser.newContext();
   const customer = await customerContext.newPage();

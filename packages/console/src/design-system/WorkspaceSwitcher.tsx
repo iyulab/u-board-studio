@@ -97,6 +97,7 @@ export function WorkspaceSwitcher({ workspaces, activeWorkspaceId, onSwitch, onC
 
   async function handleCreateSubmit(e: FormEvent) {
     e.preventDefault();
+    if (creating) return;
     if (!onCreate) return; // create mode is only reachable through the trigger, which needs onCreate
     setCreating(true);
     setCreateError(null);
@@ -177,7 +178,8 @@ export function WorkspaceSwitcher({ workspaces, activeWorkspaceId, onSwitch, onC
               />
             </FormField>
             {createError && <Alert>{createError}</Alert>}
-            <Button type="submit" disabled={creating || newName.trim() === ''}>
+            {/* Not `disabled` while creating: that takes focus from the button just pressed, and focus leaving closes the panel. */}
+            <Button type="submit" disabled={newName.trim() === ''} aria-disabled={creating || undefined}>
               만들기
             </Button>
           </form>

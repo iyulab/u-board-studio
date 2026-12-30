@@ -12,7 +12,8 @@
   transition: background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
 }
 
-.ub-button:disabled {
+.ub-button:disabled,
+.ub-button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -22,7 +23,7 @@
   color: var(--ub-text-inverse);
 }
 
-.ub-button--solid:hover:not(:disabled) {
+.ub-button--solid:hover:not(:disabled, [aria-disabled='true']) {
   filter: brightness(1.05);
 }
 
@@ -32,7 +33,7 @@
   color: var(--ub-text-normal);
 }
 
-.ub-button--ghost:hover:not(:disabled) {
+.ub-button--ghost:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--ub-bg-subtle);
 }
 
@@ -42,6 +43,6 @@
   color: var(--ub-error);
 }
 
-.ub-button--danger:hover:not(:disabled) {
+.ub-button--danger:hover:not(:disabled, [aria-disabled='true']) {
   filter: brightness(0.97);
 }

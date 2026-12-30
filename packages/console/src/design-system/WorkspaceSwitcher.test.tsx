@@ -181,6 +181,27 @@ describe('WorkspaceSwitcher', () => {
       expect(screen.getByLabelText('워크스페이스 이름')).toBeInTheDocument();
     });
 
+    it('stays open with focus on the button while the request is under way, and asks once', async () => {
+      let fail: (reason: Error) => void = () => {};
+      const onCreate = vi.fn(() => new Promise<void>((_, reject) => (fail = reject)));
+      renderSwitcher({ onCreate });
+      await userEvent.click(screen.getByRole('button', { name: /Acme Robotics/ }));
+      await userEvent.click(screen.getByRole('button', { name: '+ 새 워크스페이스' }));
+      await userEvent.type(screen.getByLabelText('워크스페이스 이름'), 'New Site');
+      const submit = screen.getByRole('button', { name: '만들기' });
+      await userEvent.click(submit);
+      // A browser takes focus from a button that is disabled, and focus leaving the switcher closes it.
+      expect(submit).toBeEnabled();
+      expect(submit).toHaveFocus();
+      expect(submit).toHaveAttribute('aria-disabled', 'true');
+      await userEvent.click(submit);
+      expect(onCreate).toHaveBeenCalledTimes(1);
+
+      fail(new Error('boom'));
+      expect(await screen.findByRole('alert')).toHaveTextContent('워크스페이스 생성에 실패했습니다.');
+      expect(submit).not.toHaveAttribute('aria-disabled');
+    });
+
     it('returns to the browse list via "목록으로" without calling onCreate', async () => {
       const onCreate = vi.fn();
       renderSwitcher({ onCreate });
