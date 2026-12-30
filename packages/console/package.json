@@ -21,11 +21,11 @@
     "node": ">=22.22.0"
   },
   "dependencies": {
-    "@iyulab/u-board": "^0.61.0",
+    "@iyulab/u-board": "^0.62.0",
     "@iyulab/u-board-designer": "*",
-    "@iyulab/u-board-mcp": "^0.46.0",
+    "@iyulab/u-board-mcp": "^0.47.0",
     "@iyulab/u-board-samples": "*",
-    "@iyulab/u-widgets": "^0.60.1",
+    "@iyulab/u-widgets": "^0.61.0",
     "@uplatform/brand": "^0.6.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",

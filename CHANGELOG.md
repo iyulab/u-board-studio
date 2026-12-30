@@ -12,6 +12,12 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-30
+
+### Changed
+
+- The bars and points of a chart with one series take the colour of their value's status, as a table's cells do. A chart whose value field has a `state` is drawn in other colours after the upgrade; `colors` on the part keeps its own. A chart of several series keeps the series' colours, and the board check says that it does not show the state.
+
 ## [0.42.0] - 2026-12-30
 
 ### Added
