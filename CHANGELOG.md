@@ -12,6 +12,18 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-31
+
+### Added
+
+- A click on a category of a bar, line, area or waterfall chart hands its item on, as a click on a row of a table does: it sets a variable, opens a link or tells the page around the board which one was pressed. It is pressed anywhere in its band or from the keyboard, and where the click sets a variable the category chosen now is picked out.
+- The board check advises where a `{{field}}` stands in words that read none, and where a canvas's boxes are written as two corners instead of a place and a size.
+
+### Fixed
+
+- An item placed by its data's fields over what is drawn under it, such as a dot on a plan, is not called an overlap. Two such items on each other still are.
+- A table wider than its place fades the edge toward its hidden columns, so that it is seen to scroll.
+
 ## [0.43.0] - 2026-12-30
 
 ### Changed
