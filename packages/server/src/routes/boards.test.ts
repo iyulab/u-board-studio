@@ -359,6 +359,13 @@ describe('a board written in the board language', () => {
     expect(res.body.advice).toContainEqual({ path: '/elements/spare', message: expect.stringContaining('no part draws "spare"') });
   });
 
+  it('names a class word that draws nothing in the answer to a save', async () => {
+    const boardId = await newBoard();
+    const res = await put(boardId, board({ e: { as: 'element', element: 'tag' } }, { elements: { tag: { template: '<b class="flex text-mutde">A</b>' } } }));
+    expect(res.status).toBe(200);
+    expect(res.body.advice).toContainEqual({ path: '/elements/tag/template', message: expect.stringContaining('"text-mutde" draws nothing') });
+  });
+
   it('changes by a JSON Patch, and is checked after it', async () => {
     const boardId = await newBoard();
     await put(boardId, board({ t: { as: 'stat', of: 'totals', show: 'count' } }));

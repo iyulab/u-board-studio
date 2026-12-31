@@ -131,7 +131,7 @@ export function createBoardsRouter(config: AppConfig, resolveState: ResolveState
         updatedAt: board.updatedAt,
         revision: board.revision,
         // What the saved document could do better — for a program writing it to act on.
-        advice: documentAdvice(board.document, await listConnectorsForWorkspace(db, workspaceId)),
+        advice: await documentAdvice(board.document, await listConnectorsForWorkspace(db, workspaceId)),
       });
   }
 

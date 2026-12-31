@@ -41,10 +41,24 @@ test('the console, its share links and the share viewer work from one origin', a
   const editorPath = new URL(page.url()).pathname; // /boards/:boardId/edit
   const boardId = editorPath.split('/')[2];
 
+  // An element styled by class words: its compiler is a file of its own, loaded when such an element is first drawn.
+  const { activeWorkspaceId } = await (await page.request.get('/api/workspaces/me')).json();
+  const saved = await page.request.put(`/api/workspaces/${activeWorkspaceId}/boards/${boardId}`, {
+    data: {
+      document: {
+        elements: { tag: { template: '<b class="flex text-[rgb(1,2,3)]">Styled</b>' } },
+        parts: { tag: { as: 'element', element: 'tag' } },
+        layout: { kind: 'canvas', size: [400, 300], place: { tag: [20, 20, 200, 60] } },
+      },
+    },
+  });
+  expect(saved.status(), await saved.text()).toBe(200);
+
   // A page load of one of the console's own routes gets the console, not a 404 or the API.
   await page.reload();
   await expect(page.getByRole('button', { name: '저장', exact: true })).toBeVisible();
   expect(new URL(page.url()).pathname).toBe(editorPath);
+  await expect(page.getByTestId('designer-overlay-tag').getByText('Styled')).toHaveCSS('color', 'rgb(1, 2, 3)');
 
   // The share link points at the viewer on this same origin.
   await page.getByRole('button', { name: '공유', exact: true }).click();
@@ -59,6 +73,7 @@ test('the console, its share links and the share viewer work from one origin', a
   await sharePage.goto(shareUrl.replace('/share/?', '/share?'));
   expect(new URL(sharePage.url()).pathname).toBe('/share/');
   await expect(sharePage.getByTestId('canvas')).toBeVisible();
+  await expect(sharePage.getByText('Styled')).toHaveCSS('color', 'rgb(1, 2, 3)');
   // The viewer sits inside other people's pages: it carries no affiliation of its own.
   await expect(sharePage.locator('uplatform-affiliation')).toHaveCount(0);
   await shareContext.close();

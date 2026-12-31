@@ -12,6 +12,24 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.45.0] - 2027-01-01
+
+### Added
+
+- A template element is styled by class words — the utility classes of Tailwind CSS, in the skin's colours, fonts and radius: `class="text-3xl text-muted bg-tone/10"`. CSS in the element's `style` still says the rest, and wins.
+- An element knows the status its item is in without a binding: `text-tone` takes its colour, and `down:line-through` holds in that status only.
+- A skin names class words used more than once (`skin.looks`), and gives a tone its colour in every part of the board (`skin.palette`: `{ "alarm": "#d8232a" }`).
+- The board check names class words nothing answers for, and words worth a name in the skin.
+
+### Changed
+
+- An element's class that its own `style` has no rule for and that is a utility's name, such as `flex`, `hidden` or `p-4`, is drawn as that utility after the upgrade. Give it a rule in `style`, or another name, to keep it out.
+
+### Fixed
+
+- The stripes behind a symbol whose status is hatched show in Firefox.
+- A link, line or path whose `flow` names a field keeps the form of its status: a cut line is dashed. It was drawn solid.
+
 ## [0.44.1] - 2026-12-31
 
 ### Fixed
