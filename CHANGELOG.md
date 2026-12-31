@@ -12,6 +12,12 @@ do when upgrading. Each release's notes carry its section.
 
 ## [Unreleased]
 
+## [0.44.1] - 2026-12-31
+
+### Fixed
+
+- A press on the legend of a chart that acts on a click no longer counts as a press on the category under it: it hid or showed the series and ran the click's action at once. The mark of the chosen category leaves the legend out as well.
+
 ## [0.44.0] - 2026-12-31
 
 ### Added

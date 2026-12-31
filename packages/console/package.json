@@ -25,7 +25,7 @@
     "@iyulab/u-board-designer": "*",
     "@iyulab/u-board-mcp": "^0.48.0",
     "@iyulab/u-board-samples": "*",
-    "@iyulab/u-widgets": "^0.62.0",
+    "@iyulab/u-widgets": "^0.62.1",
     "@uplatform/brand": "^0.6.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
